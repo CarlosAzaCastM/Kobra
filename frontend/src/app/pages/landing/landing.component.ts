@@ -2,6 +2,7 @@ import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
+import { KobraLogoComponent } from '../../components/kobra-logo.component';
 import { AccesoCliente, Cobro, DashboardSummary, SimularWebhookDemoResponse } from '../../models/kobra.models';
 import { KobraApiService } from '../../services/kobra-api.service';
 import { RealtimeService } from '../../services/realtime.service';
@@ -10,19 +11,14 @@ import { ToastService } from '../../services/toast.service';
 @Component({
   selector: 'kbr-landing',
   standalone: true,
-  imports: [CurrencyPipe, DatePipe, RouterLink],
+  imports: [CurrencyPipe, DatePipe, RouterLink, KobraLogoComponent],
   template: `
     <div class="min-h-screen bg-[#0A0A0C] text-zinc-100">
       <!-- Navigation -->
       <header class="border-b border-white/[0.08] bg-[#0A0A0C]/90 backdrop-blur sticky top-0 z-30">
         <div class="mx-auto max-w-6xl px-5 sm:px-8 h-16 flex items-center justify-between gap-4">
-          <a routerLink="/" class="flex items-center gap-2.5">
-            <img
-              src="kobra-logo.jpg"
-              alt="Kobra"
-              class="h-8 w-8 rounded-md object-cover border border-white/10"
-            />
-            <span class="text-base font-bold tracking-tight text-white">Kobra</span>
+          <a routerLink="/" class="flex items-center">
+            <kbr-logo variant="horizontal" size="md" />
           </a>
 
           <nav class="flex items-center gap-1 sm:gap-2 text-sm">

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" role="img" aria-label="Kobra favicon">
+  <rect width="32" height="32" rx="7" fill="#0A0A0C"/>
+  <!-- Simplified bold cobra shield for 16x16 optical legibility -->
+  <g transform="translate(3, 3) scale(0.40625)">
+    <path fill="#FFFFFF" d="M32 6L43 12L39.5 20.5L32 23.5L24.5 20.5L21 12L32 6Z"/>
+    <path fill="#FFFFFF" d="M20.5 13.5L9.5 20L12 37.5L25 50.5L28.5 45L18.5 34.8L17 22.8L23 18.2L20.5 13.5Z"/>
+    <path fill="#FFFFFF" d="M43.5 13.5L54.5 20L52 37.5L39 50.5L35.5 45L45.5 34.8L47 22.8L41 18.2L43.5 13.5Z"/>
+    <path fill="#FFFFFF" d="M27 47.5L32 57.5L37 47.5L32 50L27 47.5Z"/>
+    <path d="M7 31H26L31.5 36.5L44 23" stroke="#10B981" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M48 31H57" stroke="#10B981" stroke-width="5.6" stroke-linecap="round"/>
+  </g>
+</svg>

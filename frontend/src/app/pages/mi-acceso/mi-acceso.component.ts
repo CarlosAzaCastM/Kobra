@@ -2,6 +2,7 @@ import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
+import { KobraLogoComponent } from '../../components/kobra-logo.component';
 import { AccesoCliente, Cobro } from '../../models/kobra.models';
 import { KobraApiService } from '../../services/kobra-api.service';
 import { RealtimeService } from '../../services/realtime.service';
@@ -10,7 +11,7 @@ import { ToastService } from '../../services/toast.service';
 @Component({
   selector: 'kbr-mi-acceso',
   standalone: true,
-  imports: [CurrencyPipe, DatePipe],
+  imports: [CurrencyPipe, DatePipe, KobraLogoComponent],
   template: `
     <div
       class="min-h-screen w-full transition-colors duration-700 ease-out flex flex-col items-center justify-between px-4 py-5 sm:py-8"
@@ -19,10 +20,8 @@ import { ToastService } from '../../services/toast.service';
       <!-- Top Brand + Live Signal -->
       <header class="w-full max-w-md flex items-center justify-between">
         <div class="flex items-center gap-2">
-          <div class="h-8 w-8 rounded-lg bg-black/25 border border-white/20 flex items-center justify-center">
-            <svg class="h-4 w-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M13 3L4 14h7l-1 7 9-11h-7l1-7z" />
-            </svg>
+          <div class="h-8 w-8 rounded-lg bg-black/25 border border-white/20 flex items-center justify-center text-white">
+            <kbr-logo variant="mono" size="sm" />
           </div>
           <span class="text-base font-bold tracking-tight text-white">Kobra</span>
         </div>

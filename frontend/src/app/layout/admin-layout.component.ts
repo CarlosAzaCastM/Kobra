@@ -1,11 +1,12 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { KobraLogoComponent } from '../components/kobra-logo.component';
 import { RealtimeService } from '../services/realtime.service';
 
 @Component({
   selector: 'kbr-admin-layout',
   standalone: true,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, KobraLogoComponent],
   template: `
     <div class="min-h-screen bg-[#09090B] text-zinc-50 flex flex-col lg:flex-row">
       <!-- Desktop Sidebar / Mobile Header -->
@@ -16,11 +17,9 @@ import { RealtimeService } from '../services/realtime.service';
           <!-- Brand Header -->
           <div class="flex items-center justify-between px-5 py-4 lg:py-5 border-b border-white/[0.06]">
             <a routerLink="/" class="flex items-center gap-2.5 group">
-              <img
-                src="kobra-logo.jpg"
-                alt="Kobra"
-                class="h-8 w-8 rounded-lg object-cover border border-white/10"
-              />
+              <div class="h-8 w-8 rounded-lg bg-[#111114] border border-white/10 flex items-center justify-center">
+                <kbr-logo variant="mark" size="sm" />
+              </div>
               <div class="flex flex-col">
                 <span class="text-[15px] font-bold tracking-tight text-white leading-none">Kobra</span>
                 <span class="text-[11px] text-zinc-500 mt-0.5 leading-none">Cobranza instantánea</span>
