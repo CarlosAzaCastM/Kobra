@@ -6,7 +6,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.database import Base, engine
-from app.models import Cliente, Cobro
+from app.models import ActividadCRM, Cliente, Cobro
 from app.services.pey_service import pey_service
 
 
@@ -97,6 +97,14 @@ def init_db_and_seed(db: Session) -> dict[str, int | bool]:
             expires_at=qr_res.expires_at,
         )
         db.add(demo_cobro)
+        db.add(
+            ActividadCRM(
+                cliente_id=demo_client.id,
+                cliente_nombre=demo_client.nombre,
+                tipo_evento="COBRO_GENERADO",
+                descripcion=f"Orden CoDi inicial de prueba por ${demo_client.monto:.2f} MXN lista para escaneo.",
+            )
+        )
     except Exception:
         # Never block startup seed if external API call fails on initial boot
         pass

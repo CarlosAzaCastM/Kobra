@@ -3,6 +3,13 @@ import { AdminLayoutComponent } from './layout/admin-layout.component';
 
 export const routes: Routes = [
   {
+    path: '',
+    pathMatch: 'full',
+    loadComponent: () =>
+      import('./pages/landing/landing.component').then((m) => m.LandingComponent),
+    title: 'Kobra — Cobranza y acceso en tiempo real',
+  },
+  {
     path: 'mi-acceso/:token',
     loadComponent: () =>
       import('./pages/mi-acceso/mi-acceso.component').then((m) => m.MiAccesoComponent),
@@ -12,7 +19,6 @@ export const routes: Routes = [
     path: '',
     component: AdminLayoutComponent,
     children: [
-      { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
       {
         path: 'dashboard',
         loadComponent: () =>

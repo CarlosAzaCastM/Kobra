@@ -75,7 +75,7 @@ Abre **`http://localhost:4200`**.
 | `/dashboard` | KPIs en tiempo real (`Clientes activos`, `Vencidos / Por cobrar`, `Total cobrado · $0 comisión CoDi`) y feed de conciliación en vivo. |
 | `/clientes` | Buscador, filtros por estatus, enlace copiable al pase móvil, acción **Simular vencimiento** y **Generar cobro CoDi** con modal QR. |
 | `/mi-acceso/:token` | Pase digital mobile-first sin barra administrativa. Transiciona en vivo (sin recargar) de rojo (`ACCESO BLOQUEADO`) a verde esmeralda (`ACCESO ACTIVO`) al confirmarse el pago vía webhook. |
-| `/bitacora` | Auditoría técnica de cada webhook recibido (`Válida ✅` / `Inválida ❌`, HTTP status e inspector de payload JSON). |
+| `/bitacora` | Auditoria tecnica de cada webhook recibido (`Valida` / `Invalida`, HTTP status e inspector de payload JSON). |
 
 > **Pase de demo precargado ($1.00 MXN):** `http://localhost:4200/mi-acceso/kbr-sofia-demo01`
 

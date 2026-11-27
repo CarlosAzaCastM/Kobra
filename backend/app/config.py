@@ -12,7 +12,7 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-    DATABASE_URL: str
+    DATABASE_URL: str = f"sqlite:///{(BACKEND_DIR / 'kobra.db').as_posix()}"
     PEY_API_URL: str = "https://api.pey.mx"
     PEY_API_KEY: str = "pendiente_configurar"
     PEY_WEBHOOK_SECRET: str = "pendiente_configurar"

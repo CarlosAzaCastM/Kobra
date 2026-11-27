@@ -100,3 +100,19 @@ class WebhookLogOut(BaseModel):
     headers_json: dict[str, Any] | None = None
     payload_json: dict[str, Any] | None = None
     created_at: datetime
+
+
+class ActividadCRMOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    cliente_id: int
+    cliente_nombre: str
+    tipo_evento: str
+    descripcion: str
+    created_at: datetime
+
+
+class SimularWebhookDemoRequest(BaseModel):
+    cliente_id: int | None = None
+    codi_qr_id: str | None = None

@@ -1,15 +1,18 @@
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 import json
+import secrets
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy import desc, select
 from sqlalchemy.orm import Session
+from standardwebhooks.webhooks import Webhook
 
+from app.config import settings
 from app.database import get_db
-from app.models import Cliente, Cobro, WebhookLog
-from app.schemas import WebhookLogOut
+from app.models import ActividadCRM, Cliente, Cobro, WebhookLog
+from app.schemas import SimularWebhookDemoRequest, WebhookLogOut
 from app.services.pey_service import pey_service
 from app.services.sse_manager import sse_broker
 
@@ -199,6 +202,27 @@ async def receive_pey_webhook(
 
     # 3. Reconcile payment & reactivate member pass (ONLY here via verified webhook!)
     cobro, cliente = _find_matching_charge(db, parsed_payload)
+
+    # Secondary idempotency guard: if matched charge is already Pagado, do not double-extend!
+    if cobro and cobro.estatus == "Pagado":
+        log_entry = WebhookLog(
+            webhook_id=webhook_id,
+            event_type=str(event_type) if event_type else "codi.qr.payment_received",
+            cliente_id=cliente.id if cliente else None,
+            cliente_nombre=cliente.nombre if cliente else None,
+            cobro_id=cobro.id,
+            monto=amount or cobro.monto,
+            folio_rastreo=str(folio_rastreo or cobro.folio_rastreo or ""),
+            firma_valida=True,
+            http_status=status.HTTP_200_OK,
+            error_detail="Cobro ya conciliado previamente (idempotencia por codiQrId)",
+            headers_json=sanitized_headers,
+            payload_json=parsed_payload,
+        )
+        db.add(log_entry)
+        db.commit()
+        return {"status": "already_processed", "codiQrId": cobro.pey_codi_qr_id}
+
     paid_timestamp = parsed_payload.get("datePaid")
     if isinstance(paid_timestamp, (int, float)):
         paid_at = datetime.fromtimestamp(paid_timestamp, tz=timezone.utc)
@@ -235,9 +259,27 @@ async def receive_pey_webhook(
             db.add(cobro)
             db.flush()
 
-        # Reactivate access immediately for 30 days
+        # Reactivate access immediately: add 30 days preserving remaining days if paid early
+        base_date = max(date.today(), cliente.fecha_corte)
         cliente.estatus = "Activo"
-        cliente.fecha_corte = date.today() + timedelta(days=30)
+        cliente.fecha_corte = base_date + timedelta(days=30)
+
+        db.add(
+            ActividadCRM(
+                cliente_id=cliente.id,
+                cliente_nombre=cliente.nombre,
+                tipo_evento="PAGO_CONFIRMADO",
+                descripcion=f"Pago CoDi conciliado por ${cobro.monto:.2f} MXN. Folio: {cobro.folio_rastreo or 'N/A'}.",
+            )
+        )
+        db.add(
+            ActividadCRM(
+                cliente_id=cliente.id,
+                cliente_nombre=cliente.nombre,
+                tipo_evento="ACCESO_REACTIVADO",
+                descripcion=f"Pase digital reactivado en vivo. Nueva fecha de corte: {cliente.fecha_corte.isoformat()}.",
+            )
+        )
 
     log_entry = WebhookLog(
         webhook_id=webhook_id,
@@ -304,3 +346,188 @@ def get_bitacora(db: Session = Depends(get_db)) -> list[WebhookLogOut]:
         select(WebhookLog).order_by(desc(WebhookLog.created_at)).limit(100)
     ).all()
     return [WebhookLogOut.model_validate(item) for item in logs]
+
+
+@router.post("/webhooks/simular-demo")
+def simular_webhook_demo(
+    req: SimularWebhookDemoRequest | None = None,
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    """
+    Simulador seguro para evaluacion rapida en modo pruebas (cuando PEY_API_KEY
+    aun no esta configurado). Bloqueado con HTTP 403 en produccion real.
+    Firma y verifica criptograficamente el evento usando Standard Webhooks.
+    """
+    if settings.is_pey_configured:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Simulador deshabilitado en modo produccion (PEY_API_KEY activa).",
+        )
+
+    cobro: Cobro | None = None
+    cliente: Cliente | None = None
+
+    if req and req.codi_qr_id:
+        cobro = db.scalar(
+            select(Cobro)
+            .where(Cobro.pey_codi_qr_id == req.codi_qr_id)
+            .order_by(desc(Cobro.created_at))
+            .limit(1)
+        )
+    elif req and req.cliente_id:
+        cliente = db.get(Cliente, req.cliente_id)
+        if cliente:
+            cobro = db.scalar(
+                select(Cobro)
+                .where(Cobro.cliente_id == cliente.id, Cobro.estatus == "Pendiente")
+                .order_by(desc(Cobro.created_at))
+                .limit(1)
+            )
+    else:
+        cobro = db.scalar(
+            select(Cobro)
+            .where(Cobro.estatus == "Pendiente")
+            .order_by(desc(Cobro.created_at))
+            .limit(1)
+        )
+
+    if cobro and not cliente:
+        cliente = db.get(Cliente, cobro.cliente_id)
+    if not cliente:
+        cliente = db.scalar(select(Cliente).order_by(Cliente.id.asc()).limit(1))
+    if not cliente:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="No hay clientes disponibles.")
+
+    now = datetime.now(timezone.utc)
+    webhook_id = f"msg_demo_{secrets.token_hex(6)}"
+    tracking_key = f"KBR{now.strftime('%Y%m%d%H%M%S')}{secrets.randbelow(8999) + 1000}"
+    transaction_id = f"01KBR{secrets.token_hex(8).upper()}"
+    monto_cobro = cobro.monto if cobro else cliente.monto
+
+    payload_dict: dict[str, Any] = {
+        "type": "codi.qr.payment_received",
+        "amount": float(monto_cobro),
+        "codiQrId": cobro.pey_codi_qr_id if cobro else f"demo_{secrets.token_hex(4)}",
+        "concept": cobro.concepto if cobro else f"Kobra {cliente.plan_servicio}",
+        "datePaid": int(now.timestamp()),
+        "numRef": cobro.num_ref if cobro else str(secrets.randbelow(8999999) + 1000000),
+        "transactionId": transaction_id,
+        "metadata": {
+            "bankCode": 40012,
+            "trackingKey": tracking_key,
+            "mode": "demo_standard_webhooks",
+            "externalMetadata": {
+                "clientId": str(cliente.id),
+                "accessToken": cliente.access_token,
+            },
+        },
+    }
+
+    raw_body = json.dumps(payload_dict, separators=(",", ":"))
+    demo_secret = (
+        settings.PEY_WEBHOOK_SECRET.strip()
+        if settings.is_webhook_secret_configured
+        else "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw"
+    )
+    wh = Webhook(demo_secret)
+    signature = wh.sign(webhook_id, now, raw_body)
+    signed_headers = {
+        "webhook-id": webhook_id,
+        "webhook-timestamp": str(int(now.timestamp())),
+        "webhook-signature": signature,
+        "content-type": "application/json",
+    }
+
+    # Verify cryptographic signature before mutating state
+    wh.verify(raw_body, {
+        "webhook-id": signed_headers["webhook-id"],
+        "webhook-timestamp": signed_headers["webhook-timestamp"],
+        "webhook-signature": signed_headers["webhook-signature"],
+    })
+
+    if cobro:
+        cobro.estatus = "Pagado"
+        cobro.paid_at = now
+        cobro.folio_rastreo = tracking_key
+        cobro.pey_transaction_id = transaction_id
+    else:
+        cobro = Cobro(
+            cliente_id=cliente.id,
+            monto=monto_cobro,
+            concepto=payload_dict["concept"][:200],
+            estatus="Pagado",
+            pey_codi_qr_id=payload_dict["codiQrId"],
+            pey_transaction_id=transaction_id,
+            num_ref=payload_dict["numRef"],
+            folio_rastreo=tracking_key,
+            modo_simulacion=True,
+            paid_at=now,
+        )
+        db.add(cobro)
+        db.flush()
+
+    base_date = max(date.today(), cliente.fecha_corte)
+    cliente.estatus = "Activo"
+    cliente.fecha_corte = base_date + timedelta(days=30)
+
+    db.add(
+        ActividadCRM(
+            cliente_id=cliente.id,
+            cliente_nombre=cliente.nombre,
+            tipo_evento="PAGO_CONFIRMADO",
+            descripcion=f"Pago CoDi conciliado por ${monto_cobro:.2f} MXN. Folio: {tracking_key}.",
+        )
+    )
+    db.add(
+        ActividadCRM(
+            cliente_id=cliente.id,
+            cliente_nombre=cliente.nombre,
+            tipo_evento="ACCESO_REACTIVADO",
+            descripcion=f"Pase digital reactivado en vivo. Nueva fecha de corte: {cliente.fecha_corte.isoformat()}.",
+        )
+    )
+
+    log_entry = WebhookLog(
+        webhook_id=webhook_id,
+        event_type="codi.qr.payment_received",
+        cliente_id=cliente.id,
+        cliente_nombre=cliente.nombre,
+        cobro_id=cobro.id,
+        monto=monto_cobro,
+        folio_rastreo=tracking_key,
+        firma_valida=True,
+        http_status=status.HTTP_200_OK,
+        headers_json=signed_headers,
+        payload_json=payload_dict,
+    )
+    db.add(log_entry)
+    db.commit()
+    db.refresh(log_entry)
+
+    sse_broker.publish(
+        "pago_conciliado",
+        {
+            "log_id": log_entry.id,
+            "cliente_id": cliente.id,
+            "cliente_nombre": cliente.nombre,
+            "access_token": cliente.access_token,
+            "estatus": cliente.estatus,
+            "fecha_corte": cliente.fecha_corte.isoformat(),
+            "monto": str(monto_cobro),
+            "folio_rastreo": tracking_key,
+            "webhook_verificado": True,
+            "event_type": "codi.qr.payment_received",
+            "paid_at": now.isoformat(),
+        },
+        token=cliente.access_token,
+    )
+
+    return {
+        "status": "ok",
+        "conciliado": True,
+        "firma_valida": True,
+        "cliente_id": cliente.id,
+        "fecha_corte": cliente.fecha_corte.isoformat(),
+        "folio_rastreo": tracking_key,
+        "webhook_signature": signature,
+    }

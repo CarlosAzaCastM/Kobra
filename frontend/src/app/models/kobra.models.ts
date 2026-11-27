@@ -92,3 +92,22 @@ export interface RealtimeMessage {
   timestamp?: string;
   [key: string]: unknown;
 }
+
+export interface ActividadCRM {
+  id: number;
+  cliente_id: number;
+  cliente_nombre: string;
+  tipo_evento: string;
+  descripcion: string;
+  created_at: string;
+}
+
+export interface SimularWebhookDemoResponse {
+  status: string;
+  conciliado: boolean;
+  firma_valida: boolean;
+  cliente_id: number;
+  fecha_corte: string;
+  folio_rastreo: string;
+  webhook_signature: string;
+}

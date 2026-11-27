@@ -4,10 +4,12 @@ import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
 import {
   AccesoCliente,
+  ActividadCRM,
   Cliente,
   Cobro,
   DashboardSummary,
   LiveFeedEvent,
+  SimularWebhookDemoResponse,
   WebhookLog,
 } from '../models/kobra.models';
 
@@ -60,5 +62,19 @@ export class KobraApiService {
 
   getBitacora(): Observable<WebhookLog[]> {
     return this.http.get<WebhookLog[]>(`${this.baseUrl}/api/bitacora`);
+  }
+
+  getActividadCRM(): Observable<ActividadCRM[]> {
+    return this.http.get<ActividadCRM[]>(`${this.baseUrl}/api/dashboard/actividad`);
+  }
+
+  simularWebhookDemo(payload?: {
+    cliente_id?: number;
+    codi_qr_id?: string;
+  }): Observable<SimularWebhookDemoResponse> {
+    return this.http.post<SimularWebhookDemoResponse>(
+      `${this.baseUrl}/api/webhooks/simular-demo`,
+      payload ?? {}
+    );
   }
 }

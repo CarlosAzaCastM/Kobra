@@ -5,12 +5,25 @@ from sqlalchemy import desc, select
 from sqlalchemy.orm import Session, selectinload
 
 from app.database import get_db
-from app.models import Cliente, Cobro
+from app.models import ActividadCRM, Cliente, Cobro
 from app.schemas import AccesoClienteOut, ClienteOut, CobroOut, GenerarCobroRequest
 from app.services.pey_service import generate_qr_data_uri, pey_service
 from app.services.sse_manager import sse_broker
 
 router = APIRouter(prefix="/api", tags=["Clientes y Acceso"])
+
+
+def sync_expiration_status(cliente: Cliente) -> bool:
+    """Enforce Cobro-Acceso coupling: if fecha_corte < today, force Vencido."""
+    today = date.today()
+    changed = False
+    if cliente.fecha_corte < today and cliente.estatus != "Vencido":
+        cliente.estatus = "Vencido"
+        changed = True
+    elif 0 <= (cliente.fecha_corte - today).days <= 3 and cliente.estatus == "Activo":
+        cliente.estatus = "Por vencer"
+        changed = True
+    return changed
 
 
 def _serialize_cliente(cliente: Cliente) -> ClienteOut:
@@ -47,6 +60,12 @@ def list_clientes(
         )
 
     clientes = db.scalars(stmt).all()
+    dirty = False
+    for c in clientes:
+        if sync_expiration_status(c):
+            dirty = True
+    if dirty:
+        db.commit()
     return [_serialize_cliente(c) for c in clientes]
 
 
@@ -62,6 +81,14 @@ def simular_vencimiento(cliente_id: int, db: Session = Depends(get_db)) -> Clien
 
     cliente.estatus = "Vencido"
     cliente.fecha_corte = date.today() - timedelta(days=1)
+    db.add(
+        ActividadCRM(
+            cliente_id=cliente.id,
+            cliente_nombre=cliente.nombre,
+            tipo_evento="CORTE_SIMULADO",
+            descripcion=f"Corte vencido ({cliente.fecha_corte.isoformat()}). Pase digital bloqueado automaticamente.",
+        )
+    )
     db.commit()
     db.refresh(cliente)
 
@@ -136,6 +163,14 @@ def generar_cobro_codi(
         expires_at=qr_res.expires_at,
     )
     db.add(cobro)
+    db.add(
+        ActividadCRM(
+            cliente_id=cliente.id,
+            cliente_nombre=cliente.nombre,
+            tipo_evento="COBRO_GENERADO",
+            descripcion=f"Orden CoDi emitida por ${monto_cobro:.2f} MXN (Ref: {qr_res.num_ref}).",
+        )
+    )
     db.commit()
     db.refresh(cobro)
 
@@ -168,6 +203,10 @@ def get_acceso_cliente(token: str, db: Session = Depends(get_db)) -> AccesoClien
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Pase digital no encontrado",
         )
+
+    if sync_expiration_status(cliente):
+        db.commit()
+        db.refresh(cliente)
 
     cobro_pendiente = next((c for c in cliente.cobros if c.estatus == "Pendiente"), None)
     ultimo_pagado = db.scalar(

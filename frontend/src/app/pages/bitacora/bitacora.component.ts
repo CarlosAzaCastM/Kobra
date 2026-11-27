@@ -96,13 +96,15 @@ import { ToastService } from '../../services/toast.service';
                         <span
                           class="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-xs font-medium text-emerald-300"
                         >
-                          Válida ✅
+                          <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+                          Valida
                         </span>
                       } @else {
                         <span
                           class="inline-flex items-center gap-1.5 rounded-full border border-red-500/30 bg-red-500/10 px-2.5 py-0.5 text-xs font-medium text-red-300"
                         >
-                          Inválida ❌
+                          <span class="h-1.5 w-1.5 rounded-full bg-red-400"></span>
+                          Invalida
                         </span>
                       }
                     </td>

@@ -71,3 +71,14 @@ class WebhookLog(Base):
     headers_json: Mapped[dict | None] = mapped_column(JSON, nullable=True)
     payload_json: Mapped[dict | None] = mapped_column(JSON, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False, index=True)
+
+
+class ActividadCRM(Base):
+    __tablename__ = "actividad_crm"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    cliente_id: Mapped[int] = mapped_column(ForeignKey("clientes.id", ondelete="CASCADE"), nullable=False, index=True)
+    cliente_nombre: Mapped[str] = mapped_column(String(140), nullable=False)
+    tipo_evento: Mapped[str] = mapped_column(String(40), nullable=False, index=True)
+    descripcion: Mapped[str] = mapped_column(Text, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False, index=True)

@@ -15,14 +15,12 @@ import { RealtimeService } from '../services/realtime.service';
         <div>
           <!-- Brand Header -->
           <div class="flex items-center justify-between px-5 py-4 lg:py-5 border-b border-white/[0.06]">
-            <a routerLink="/dashboard" class="flex items-center gap-2.5 group">
-              <div
-                class="h-8 w-8 rounded-lg bg-emerald-500/15 border border-emerald-500/35 flex items-center justify-center"
-              >
-                <svg class="h-4 w-4 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 3L4 14h7l-1 7 9-11h-7l1-7z" />
-                </svg>
-              </div>
+            <a routerLink="/" class="flex items-center gap-2.5 group">
+              <img
+                src="kobra-logo.jpg"
+                alt="Kobra"
+                class="h-8 w-8 rounded-lg object-cover border border-white/10"
+              />
               <div class="flex flex-col">
                 <span class="text-[15px] font-bold tracking-tight text-white leading-none">Kobra</span>
                 <span class="text-[11px] text-zinc-500 mt-0.5 leading-none">Cobranza instantánea</span>

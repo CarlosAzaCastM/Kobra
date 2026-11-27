@@ -5,8 +5,9 @@ from sqlalchemy.orm import Session
 
 from app.config import settings
 from app.database import get_db
-from app.models import Cliente, Cobro, WebhookLog
-from app.schemas import DashboardSummaryOut, LiveFeedEventOut
+from app.models import ActividadCRM, Cliente, Cobro, WebhookLog
+from app.routers.clientes import sync_expiration_status
+from app.schemas import ActividadCRMOut, DashboardSummaryOut, LiveFeedEventOut
 
 router = APIRouter(prefix="/api/dashboard", tags=["Dashboard"])
 
@@ -14,6 +15,8 @@ router = APIRouter(prefix="/api/dashboard", tags=["Dashboard"])
 @router.get("/summary", response_model=DashboardSummaryOut)
 def get_dashboard_summary(db: Session = Depends(get_db)) -> DashboardSummaryOut:
     clientes = db.scalars(select(Cliente)).all()
+    if any(sync_expiration_status(c) for c in clientes):
+        db.commit()
 
     activos = sum(1 for c in clientes if c.estatus == "Activo")
     por_vencer = sum(1 for c in clientes if c.estatus == "Por vencer")
@@ -68,3 +71,11 @@ def get_dashboard_feed(db: Session = Depends(get_db)) -> list[LiveFeedEventOut]:
             )
         )
     return feed
+
+
+@router.get("/actividad", response_model=list[ActividadCRMOut])
+def get_dashboard_actividad(db: Session = Depends(get_db)) -> list[ActividadCRMOut]:
+    items = db.scalars(
+        select(ActividadCRM).order_by(desc(ActividadCRM.created_at)).limit(30)
+    ).all()
+    return [ActividadCRMOut.model_validate(item) for item in items]

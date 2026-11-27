@@ -151,10 +151,56 @@ class KobraApiSecurityTest(unittest.TestCase):
         self.assertEqual(summary["clientes_activos"], 1)
         self.assertEqual(Decimal(str(summary["total_cobrado"])), Decimal("1.00"))
 
-        # 8. Simulate expiration -> returns to Vencido
+        # 8. Verify idempotency: resending the same signed webhook MUST NOT add another 30 days
+        first_corte = active_pass["fecha_corte"]
+        dup_resp = self.client.post(
+            "/api/webhooks/pey",
+            content=raw_valid,
+            headers={
+                "Content-Type": "application/json",
+                "webhook-id": f"msg_{secrets.token_hex(6)}",
+                "webhook-timestamp": str(int(now.timestamp())),
+                "webhook-signature": valid_sig,
+            },
+        )
+        # Re-sign with new id to test idempotency properly
+        dup_id = f"msg_{secrets.token_hex(6)}"
+        dup_sig = wh.sign(dup_id, now, raw_valid)
+        dup_resp = self.client.post(
+            "/api/webhooks/pey",
+            content=raw_valid,
+            headers={
+                "Content-Type": "application/json",
+                "webhook-id": dup_id,
+                "webhook-timestamp": str(int(now.timestamp())),
+                "webhook-signature": dup_sig,
+            },
+        )
+        self.assertEqual(dup_resp.status_code, 200)
+        self.assertEqual(dup_resp.json()["status"], "already_processed")
+        after_dup_pass = self.client.get("/api/acceso/kbr-test-token-01").json()
+        self.assertEqual(after_dup_pass["fecha_corte"], first_corte)
+
+        # 9. Verify actividad_crm recorded COBRO_GENERADO, PAGO_CONFIRMADO, ACCESO_REACTIVADO
+        actividades = self.client.get("/api/dashboard/actividad").json()
+        tipos = [a["tipo_evento"] for a in actividades]
+        self.assertIn("COBRO_GENERADO", tipos)
+        self.assertIn("PAGO_CONFIRMADO", tipos)
+        self.assertIn("ACCESO_REACTIVADO", tipos)
+
+        # 10. Simulate expiration -> returns to Vencido
         exp_resp = self.client.post(f"/api/clientes/{self.cliente_id}/simular-vencimiento")
         self.assertEqual(exp_resp.status_code, 200)
         self.assertEqual(exp_resp.json()["estatus"], "Vencido")
+
+        # 11. Demo simulator works when PEY_API_KEY is not configured and activates pass
+        sim_resp = self.client.post(
+            "/api/webhooks/simular-demo",
+            json={"cliente_id": self.cliente_id},
+        )
+        self.assertEqual(sim_resp.status_code, 200)
+        self.assertTrue(sim_resp.json()["firma_valida"])
+        self.assertEqual(self.client.get("/api/acceso/kbr-test-token-01").json()["estatus"], "Activo")
 
 
 if __name__ == "__main__":
