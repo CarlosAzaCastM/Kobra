@@ -1,10 +1,8 @@
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="frontend/public/brand/kobra-logo-horizontal.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="frontend/public/brand/kobra-logo-horizontal-light.svg" />
-    <img src="frontend/public/brand/kobra-logo-horizontal.svg" alt="Kobra" width="280" />
-  </picture>
+  <img src="frontend/public/brand/kobra-app-icon.svg" alt="Kobra" width="120" />
 </p>
+
+<h1 align="center">Kobra</h1>
 
 <p align="center">
   <strong>CRM operativo de cobranza automatizada y reactivación instantánea de accesos vía CoDi para negocios de membresías.</strong>
