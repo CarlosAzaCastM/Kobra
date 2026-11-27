@@ -1,12 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" role="img" aria-label="Kobra favicon">
   <rect width="32" height="32" rx="7" fill="#0A0A0C"/>
-  <!-- Simplified bold cobra shield for 16x16 optical legibility -->
   <g transform="translate(3, 3) scale(0.40625)">
-    <path fill="#FFFFFF" d="M32 6L43 12L39.5 20.5L32 23.5L24.5 20.5L21 12L32 6Z"/>
-    <path fill="#FFFFFF" d="M20.5 13.5L9.5 20L12 37.5L25 50.5L28.5 45L18.5 34.8L17 22.8L23 18.2L20.5 13.5Z"/>
-    <path fill="#FFFFFF" d="M43.5 13.5L54.5 20L52 37.5L39 50.5L35.5 45L45.5 34.8L47 22.8L41 18.2L43.5 13.5Z"/>
-    <path fill="#FFFFFF" d="M27 47.5L32 57.5L37 47.5L32 50L27 47.5Z"/>
-    <path d="M7 31H26L31.5 36.5L44 23" stroke="#10B981" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M48 31H57" stroke="#10B981" stroke-width="5.6" stroke-linecap="round"/>
+    <path fill="#FFFFFF" fill-rule="evenodd" clip-rule="evenodd" d="M13.5 8.5H19V7.2C19 6.54 19.54 6 20.2 6H29.2C30.19 6 31 6.81 31 7.8V9.6L27.4 11.3L31 13V14.8C31 15.79 30.19 16.6 29.2 16.6H20.2C19.54 16.6 19 16.06 19 15.4V14H14.5C13.95 14 13.5 14.45 13.5 15V19.5H8.3V13.7C8.3 10.83 10.63 8.5 13.5 8.5ZM23.2 8.2H25.4V10.4H23.2V8.2Z"/>
+    <rect x="8.3" y="22.2" width="5.2" height="7.5" rx="1.2" fill="#FFFFFF"/>
+    <rect x="8.3" y="32.2" width="5.2" height="7.5" rx="1.2" fill="#FFFFFF"/>
+    <path fill="#FFFFFF" d="M8.3 42.2H13.5V49.2C13.5 49.75 13.95 50.2 14.5 50.2H21.5V51.4H26C26.55 51.4 27 51.85 27 52.4V54.2C27 54.86 26.46 55.4 25.8 55.4H13.5C10.63 55.4 8.3 53.07 8.3 50.2V42.2Z"/>
+    <path fill="#10B981" d="M21.2 24.2L28.5 31.8L48.2 8.5H56.2L28.8 41.2L17.2 29.2L21.2 24.2Z"/>
+    <path fill="#FFFFFF" d="M33.5 40.5L39.2 33.8L56.2 55.4H45.8L33.5 40.5Z"/>
   </g>
 </svg>

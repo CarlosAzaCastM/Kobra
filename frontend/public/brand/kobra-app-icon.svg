@@ -2,16 +2,13 @@
   <!-- Squircle Tile -->
   <rect width="512" height="512" rx="112" fill="#0A0A0C"/>
   <rect x="8" y="8" width="496" height="496" rx="104" stroke="#FFFFFF" stroke-opacity="0.1" stroke-width="4"/>
-  <!-- QR Scan Safe-Zone Corner Brackets -->
-  <path d="M120 156V120H156M356 120H392V156M392 356V392H356M156 392H120V356" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
-  <!-- Centered Geometric Cobra Mark (~18% safe padding: 320px box at 96,96) -->
+  <!-- Centered K-Snake Mark (~18% safe padding: 320px box at 96,96) -->
   <g transform="translate(96, 96) scale(5)">
-    <path fill="#FFFFFF" fill-rule="evenodd" clip-rule="evenodd" d="M32 7L41 12L38.2 19.5L32 22L25.8 19.5L23 12L32 7ZM26.4 13L30.2 14.8L27.4 16L26.4 13ZM37.6 13L36.6 16L33.8 14.8L37.6 13Z"/>
-    <path fill="#FFFFFF" d="M21.5 13.5L11.5 19.5L13.5 36.5L25.5 49L28.5 44.2L19 34.2L17.6 22.4L23.8 18L21.5 13.5Z"/>
-    <path fill="#FFFFFF" d="M42.5 13.5L52.5 19.5L50.5 36.5L38.5 49L35.5 44.2L45 34.2L46.4 22.4L40.2 18L42.5 13.5Z"/>
-    <path fill="#FFFFFF" d="M27.5 46.5L32 55.5L36.5 46.5L32 49L27.5 46.5Z"/>
-    <path fill="#FFFFFF" d="M21 51.5C21 51.5 24.5 57 32 57C39.5 57 43 51.5 43 51.5L39.8 49.6C39.8 49.6 37.2 53.2 32 53.2C26.8 53.2 24.2 49.6 24.2 49.6L21 51.5Z"/>
-    <path d="M9 30.5H26.5L31 35L41.5 23.5" stroke="#10B981" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M46 30.5H55" stroke="#10B981" stroke-width="4.4" stroke-linecap="round"/>
+    <path fill="#FFFFFF" fill-rule="evenodd" clip-rule="evenodd" d="M13.5 8.5H19V7.2C19 6.54 19.54 6 20.2 6H29.2C30.19 6 31 6.81 31 7.8V9.6L27.4 11.3L31 13V14.8C31 15.79 30.19 16.6 29.2 16.6H20.2C19.54 16.6 19 16.06 19 15.4V14H14.5C13.95 14 13.5 14.45 13.5 15V19.5H8.3V13.7C8.3 10.83 10.63 8.5 13.5 8.5ZM23.2 8.2H25.4V10.4H23.2V8.2Z"/>
+    <rect x="8.3" y="22.2" width="5.2" height="7.5" rx="1.2" fill="#FFFFFF"/>
+    <rect x="8.3" y="32.2" width="5.2" height="7.5" rx="1.2" fill="#FFFFFF"/>
+    <path fill="#FFFFFF" d="M8.3 42.2H13.5V49.2C13.5 49.75 13.95 50.2 14.5 50.2H21.5V51.4H26C26.55 51.4 27 51.85 27 52.4V54.2C27 54.86 26.46 55.4 25.8 55.4H13.5C10.63 55.4 8.3 53.07 8.3 50.2V42.2Z"/>
+    <path fill="#10B981" d="M21.2 24.2L28.5 31.8L48.2 8.5H56.2L28.8 41.2L17.2 29.2L21.2 24.2Z"/>
+    <path fill="#FFFFFF" d="M33.5 40.5L39.2 33.8L56.2 55.4H45.8L33.5 40.5Z"/>
   </g>
 </svg>

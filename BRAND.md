@@ -7,7 +7,7 @@ Lineamientos oficiales de marca para la plataforma **Kobra** (CRM operativo de c
 ## 1. Arquitectura Modular del Logotipo
 
 El logotipo se compone de dos elementos independientes pero compatibles:
-1. **Isotipo (Emblema Cobra-Escudo):** Capucha geométrica de cobra formando un escudo de acceso, atravesada por un pulso horizontal de escaneo y verificación en verde esmeralda (`#10B981`).
+1. **Isotipo (Emblema K-Serpiente):** El trazo izquierdo en forma de `[` (en blanco `#FFFFFF`) representa una serpiente geométrica inspirada en el juego clásico retro (con cabeza angular mirando a la derecha, ojo calado, boca abierta y cuerpo segmentado hasta la cola inferior), combinada con una paloma sólida de verificación en verde esmeralda (`#10B981`) y el trazo diagonal inferior que completan la letra **K**.
 2. **Logotipo Tipográfico (Wordmark):** La palabra `Kobra` en tipografía **Plus Jakarta Sans** peso ExtraBold (800), interletraje ajustado (`-0.03em`).
 
 ### Variantes Disponibles (`frontend/public/brand/`)
