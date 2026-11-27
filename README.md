@@ -1,8 +1,8 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="frontend/public/brand/kobra-logo-stacked.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="frontend/public/brand/kobra-logo-stacked-light.svg" />
-    <img src="frontend/public/brand/kobra-logo-stacked.svg" alt="Kobra" width="210" />
+    <source media="(prefers-color-scheme: dark)" srcset="frontend/public/brand/kobra-logo-horizontal.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="frontend/public/brand/kobra-logo-horizontal-light.svg" />
+    <img src="frontend/public/brand/kobra-logo-horizontal.svg" alt="Kobra" width="280" />
   </picture>
 </p>
 
