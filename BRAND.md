@@ -19,7 +19,8 @@ El logotipo se compone de dos elementos independientes pero compatibles:
 | **Isotipo Monocromático** | [`frontend/public/brand/kobra-mark-mono.svg`](frontend/public/brand/kobra-mark-mono.svg) | Sellos, marcas de agua, recibos térmicos y superficies de color sólido (usa `currentColor`, ideal para el pase bloqueado en rojo o activo en verde). |
 | **Lockup Horizontal (Oscuro)** | [`frontend/public/brand/kobra-logo-horizontal.svg`](frontend/public/brand/kobra-logo-horizontal.svg) | Barra de navegación web, encabezados de escritorio y correos sobre tema oscuro. |
 | **Lockup Horizontal (Claro)** | [`frontend/public/brand/kobra-logo-horizontal-light.svg`](frontend/public/brand/kobra-logo-horizontal-light.svg) | Presentaciones claras, facturación administrativa y documentación externa. |
-| **Lockup Vertical (Apilado)** | [`frontend/public/brand/kobra-logo-stacked.svg`](frontend/public/brand/kobra-logo-stacked.svg) | Pantallas de carga (splash screens), portadas de pitch deck y previsualizaciones sociales. |
+| **Lockup Vertical (Oscuro)** | [`frontend/public/brand/kobra-logo-stacked.svg`](frontend/public/brand/kobra-logo-stacked.svg) | Pantallas de carga (splash screens), portadas de pitch deck y encabezados oscuros. |
+| **Lockup Vertical (Claro)** | [`frontend/public/brand/kobra-logo-stacked-light.svg`](frontend/public/brand/kobra-logo-stacked-light.svg) | Documentación clara, modo claro en GitHub y reportes impresos. |
 | **Ícono de App (Móvil / Escritorio)** | [`frontend/public/brand/kobra-app-icon.svg`](frontend/public/brand/kobra-app-icon.svg) | Ícono de aplicación PWA (`manifest.webmanifest`), iOS/Android home screen y lanzadores de escritorio (`512x512` con zona segura del 18%). |
 | **Favicon** | [`frontend/public/brand/favicon.svg`](frontend/public/brand/favicon.svg) | Pestañas de navegador (`32x32` con trazos simplificados para legibilidad óptica a `16x16`). |
 

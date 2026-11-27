@@ -1,6 +1,16 @@
-# Kobra
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="frontend/public/brand/kobra-logo-stacked.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="frontend/public/brand/kobra-logo-stacked-light.svg" />
+    <img src="frontend/public/brand/kobra-logo-stacked.svg" alt="Kobra" width="210" />
+  </picture>
+</p>
 
-CRM ligero de cobranza automatizada y reactivación instantánea de accesos vía CoDi para negocios de membresías (gimnasios, academias, coworkings).
+<p align="center">
+  <strong>CRM operativo de cobranza automatizada y reactivación instantánea de accesos vía CoDi para negocios de membresías.</strong>
+</p>
+
+---
 
 ## Stack Tecnológico
 
@@ -72,6 +82,7 @@ Abre **`http://localhost:4200`**.
 
 | Ruta | Descripción |
 | :--- | :--- |
+| `/` | Landing interactiva con simulador dividido en vivo (consola CRM + pase móvil por SSE), evidencia de liquidación real y flujo en 4 pasos. |
 | `/dashboard` | KPIs en tiempo real (`Clientes activos`, `Vencidos / Por cobrar`, `Total cobrado · $0 comisión CoDi`) y feed de conciliación en vivo. |
 | `/clientes` | Buscador, filtros por estatus, enlace copiable al pase móvil, acción **Simular vencimiento** y **Generar cobro CoDi** con modal QR. |
 | `/mi-acceso/:token` | Pase digital mobile-first sin barra administrativa. Transiciona en vivo (sin recargar) de rojo (`ACCESO BLOQUEADO`) a verde esmeralda (`ACCESO ACTIVO`) al confirmarse el pago vía webhook. |
@@ -113,3 +124,9 @@ Output de despliegue: `frontend/dist/kobra/browser` (incluye `_redirects` para r
 
 - **Railway (Backend):** Conecta el repositorio apuntando al directorio raíz `backend/`, agrega las variables de entorno (`DATABASE_URL`, `PEY_API_URL`, `PEY_API_KEY`, `PEY_WEBHOOK_SECRET`, `FRONTEND_URL`) y Railway construirá usando `Dockerfile`.
 - **Cloudflare Pages (Frontend):** Actualiza `apiUrl` en `frontend/src/environments/environment.prod.ts` con tu URL de Railway, configura Root directory `frontend`, Build command `npm run build` y Build output directory `dist/kobra/browser`.
+
+---
+
+## Identidad Visual
+
+La arquitectura modular del logotipo vectorial (isotipo, versiones horizontal/vertical para tema claro y oscuro, icono móvil/escritorio y favicon), la tipografía (`Plus Jakarta Sans` y `JetBrains Mono`) y la paleta cromática oficial están documentadas en [`BRAND.md`](BRAND.md).
