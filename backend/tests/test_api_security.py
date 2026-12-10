@@ -202,6 +202,22 @@ class KobraApiSecurityTest(unittest.TestCase):
         self.assertTrue(sim_resp.json()["firma_valida"])
         self.assertEqual(self.client.get("/api/acceso/kbr-test-token-01").json()["estatus"], "Activo")
 
+    def test_sse_broker_subscribe_and_publish(self) -> None:
+        from app.services.sse_manager import SSEEventBroker
+
+        broker = SSEEventBroker()
+        global_sub = broker.subscribe()
+        token_sub = broker.subscribe(token_filter="kbr-test-token-01")
+        self.assertEqual(broker.active_connections, 2)
+
+        broker.publish("pago_conciliado", {"cliente_id": 1}, token="kbr-test-token-01")
+        self.assertFalse(global_sub.queue.empty())
+        self.assertFalse(token_sub.queue.empty())
+
+        broker.unsubscribe(global_sub)
+        broker.unsubscribe(token_sub)
+        self.assertEqual(broker.active_connections, 0)
+
 
 if __name__ == "__main__":
     unittest.main()

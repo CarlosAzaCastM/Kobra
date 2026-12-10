@@ -106,7 +106,7 @@ import { ToastService } from '../../services/toast.service';
           </div>
           @if (summary(); as s) {
             <span
-              class="self-start sm:self-auto inline-flex items-center gap-2 rounded-md border px-3 py-1.5 text-xs font-mono"
+              class="self-start sm:self-auto inline-flex items-center gap-2 rounded-md border px-3 py-1.5 text-xs font-mono whitespace-nowrap shrink-0"
               [class]="
                 s.pey_configurado
                   ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'

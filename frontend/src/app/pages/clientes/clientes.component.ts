@@ -93,38 +93,38 @@ import { ToastService } from '../../services/toast.service';
             <table class="w-full text-left border-collapse">
               <thead>
                 <tr class="border-b border-white/[0.08] text-xs font-medium text-zinc-400 bg-white/[0.015]">
-                  <th class="px-5 py-3.5">Cliente</th>
-                  <th class="px-4 py-3.5">Plan / Servicio</th>
-                  <th class="px-4 py-3.5 text-right">Monto</th>
-                  <th class="px-4 py-3.5">Fecha de corte</th>
-                  <th class="px-4 py-3.5">Estatus</th>
-                  <th class="px-4 py-3.5">Pase móvil</th>
-                  <th class="px-5 py-3.5 text-right">Acciones</th>
+                  <th class="px-4 py-3">Cliente</th>
+                  <th class="px-3 py-3">Plan / Servicio</th>
+                  <th class="px-3 py-3 text-right">Monto</th>
+                  <th class="px-3 py-3">Corte</th>
+                  <th class="px-3 py-3">Estatus</th>
+                  <th class="px-3 py-3">Pase móvil</th>
+                  <th class="px-4 py-3 text-right">Acciones</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-white/[0.06] text-sm">
                 @for (cliente of filteredClientes(); track cliente.id) {
                   <tr class="hover:bg-white/[0.02] transition-colors">
-                    <td class="px-5 py-4">
+                    <td class="px-4 py-3.5">
                       <div class="font-medium text-zinc-100">{{ cliente.nombre }}</div>
                       <div class="text-xs text-zinc-500 font-mono mt-0.5">
                         {{ cliente.email || cliente.telefono || 'Sin contacto' }}
                       </div>
                     </td>
 
-                    <td class="px-4 py-4 text-zinc-300">
+                    <td class="px-3 py-3.5 text-zinc-300 text-xs">
                       {{ cliente.plan_servicio }}
                     </td>
 
-                    <td class="px-4 py-4 text-right font-mono font-medium text-zinc-100 tabular-nums whitespace-nowrap">
+                    <td class="px-3 py-3.5 text-right font-mono font-medium text-zinc-100 tabular-nums whitespace-nowrap">
                       {{ cliente.monto | currency: 'MXN' : 'symbol-narrow' : '1.2-2' }}
                     </td>
 
-                    <td class="px-4 py-4 font-mono text-xs text-zinc-300 tabular-nums whitespace-nowrap">
+                    <td class="px-3 py-3.5 font-mono text-xs text-zinc-300 tabular-nums whitespace-nowrap">
                       {{ cliente.fecha_corte | date: 'dd MMM yyyy' : 'UTC' }}
                     </td>
 
-                    <td class="px-4 py-4 whitespace-nowrap">
+                    <td class="px-3 py-3.5 whitespace-nowrap">
                       <span
                         class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium"
                         [class]="statusBadgeClass(cliente.estatus)"
@@ -134,18 +134,18 @@ import { ToastService } from '../../services/toast.service';
                       </span>
                     </td>
 
-                    <td class="px-4 py-4 whitespace-nowrap">
+                    <td class="px-3 py-3.5 whitespace-nowrap">
                       <div class="inline-flex items-center gap-1.5">
                         <button
                           type="button"
                           (click)="copyPassUrl(cliente)"
-                          class="inline-flex items-center gap-1.5 rounded-md border border-white/10 bg-white/[0.03] px-2.5 py-1.5 text-xs font-medium text-zinc-300 hover:bg-white/[0.08] hover:text-white transition-colors"
+                          class="inline-flex items-center gap-1.5 rounded-md border border-white/10 bg-white/[0.03] px-2 py-1.5 text-xs font-medium text-zinc-300 hover:bg-white/[0.08] hover:text-white transition-colors"
                           title="Copiar enlace de pase móvil"
                         >
                           <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 0 1-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 0 1 1.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 0 0-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 0 1-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 0 0-3.375-3.375h-1.5a1.125 1.125 0 0 1-1.125-1.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H9.75" />
                           </svg>
-                          Copiar enlace
+                          Copiar
                         </button>
                         <a
                           [href]="buildPassPath(cliente.access_token)"
@@ -162,24 +162,24 @@ import { ToastService } from '../../services/toast.service';
                       </div>
                     </td>
 
-                    <td class="px-5 py-4 text-right whitespace-nowrap">
-                      <div class="inline-flex items-center justify-end gap-2">
+                    <td class="px-4 py-3.5 text-right whitespace-nowrap">
+                      <div class="inline-flex items-center justify-end gap-1.5">
                         <button
                           type="button"
                           [disabled]="busyActionId() === cliente.id"
                           (click)="simularVencimiento(cliente)"
                           class="rounded-lg border border-red-500/30 bg-red-500/10 px-2.5 py-1.5 text-xs font-medium text-red-300 hover:bg-red-500/20 disabled:opacity-50 transition-colors"
                         >
-                          Simular vencimiento
+                          Simular corte
                         </button>
 
                         <button
                           type="button"
                           [disabled]="busyActionId() === cliente.id"
                           (click)="generarCobroCodi(cliente)"
-                          class="rounded-lg bg-emerald-500 px-3 py-1.5 text-xs font-semibold text-zinc-950 hover:bg-emerald-400 disabled:opacity-50 transition-colors"
+                          class="rounded-lg bg-emerald-500 px-2.5 py-1.5 text-xs font-semibold text-zinc-950 hover:bg-emerald-400 disabled:opacity-50 transition-colors"
                         >
-                          {{ busyActionId() === cliente.id ? 'Generando...' : 'Generar cobro CoDi' }}
+                          {{ busyActionId() === cliente.id ? 'Generando...' : 'Cobrar CoDi' }}
                         </button>
                       </div>
                     </td>

@@ -5,7 +5,7 @@ from datetime import datetime, timezone
 from typing import Any
 
 
-@dataclass
+@dataclass(eq=False)
 class Subscriber:
     queue: asyncio.Queue[str]
     token_filter: str | None = None
