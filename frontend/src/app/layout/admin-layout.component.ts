@@ -11,7 +11,7 @@ import { RealtimeService } from '../services/realtime.service';
     <div class="min-h-[100dvh] bg-[#09090B] text-zinc-50 flex flex-col lg:flex-row">
       <!-- Desktop Sidebar / Mobile Sticky Header -->
       <aside
-        class="sticky top-0 z-30 w-full lg:w-64 lg:h-[100dvh] shrink-0 border-b lg:border-b-0 lg:border-r border-white/[0.08] bg-[#0B0B0E]/95 backdrop-blur flex flex-col justify-between"
+        class="sticky top-0 z-30 w-full lg:w-56 lg:h-[100dvh] shrink-0 border-b lg:border-b-0 lg:border-r border-white/[0.08] bg-[#0B0B0E]/95 backdrop-blur flex flex-col justify-between"
       >
         <div>
           <!-- Brand Header -->

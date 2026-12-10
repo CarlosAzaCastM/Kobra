@@ -189,40 +189,40 @@ import { ToastService } from '../../services/toast.service';
             <table class="w-full text-left border-collapse">
               <thead>
                 <tr class="border-b border-white/[0.08] text-xs font-medium text-zinc-400 bg-white/[0.015]">
-                  <th class="px-4 py-3">Cliente</th>
-                  <th class="px-3 py-3">Plan</th>
-                  <th class="px-3 py-3 text-right">Monto</th>
-                  <th class="px-3 py-3">Corte</th>
-                  <th class="px-3 py-3">Estatus</th>
-                  <th class="px-3 py-3">Pase y envío</th>
-                  <th class="px-4 py-3 text-right">Acciones</th>
+                  <th class="px-3.5 py-3">Cliente</th>
+                  <th class="px-2.5 py-3">Plan</th>
+                  <th class="px-2.5 py-3 text-right">Monto</th>
+                  <th class="px-2.5 py-3">Corte</th>
+                  <th class="px-2.5 py-3">Estatus</th>
+                  <th class="px-2.5 py-3">Pase y envío</th>
+                  <th class="px-3.5 py-3 text-right">Acciones</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-white/[0.06] text-sm">
                 @for (cliente of filteredClientes(); track cliente.id) {
                   <tr class="hover:bg-white/[0.02] transition-colors">
-                    <td class="px-4 py-3.5">
+                    <td class="px-3.5 py-3">
                       <div class="font-medium text-zinc-100">{{ cliente.nombre }}</div>
                       <div class="text-xs text-zinc-500 font-mono mt-0.5">
                         {{ cliente.telefono || cliente.email || 'Sin contacto' }}
                       </div>
                     </td>
 
-                    <td class="px-3 py-3.5 text-zinc-300 text-xs max-w-[180px] truncate" [title]="cliente.plan_servicio">
+                    <td class="px-2.5 py-3 text-zinc-300 text-xs max-w-[140px] truncate" [title]="cliente.plan_servicio">
                       {{ cliente.plan_servicio }}
                     </td>
 
-                    <td class="px-3 py-3.5 text-right font-mono font-medium text-zinc-100 tabular-nums whitespace-nowrap">
+                    <td class="px-2.5 py-3 text-right font-mono text-xs font-medium text-zinc-100 tabular-nums whitespace-nowrap">
                       {{ cliente.monto | currency: 'MXN' : 'symbol-narrow' : '1.2-2' }}
                     </td>
 
-                    <td class="px-3 py-3.5 font-mono text-xs text-zinc-300 tabular-nums whitespace-nowrap">
-                      {{ cliente.fecha_corte | date: 'dd MMM yyyy' : 'UTC' }}
+                    <td class="px-2.5 py-3 font-mono text-xs text-zinc-300 tabular-nums whitespace-nowrap">
+                      {{ cliente.fecha_corte | date: 'dd MMM yy' : 'UTC' }}
                     </td>
 
-                    <td class="px-3 py-3.5 whitespace-nowrap">
+                    <td class="px-2.5 py-3 whitespace-nowrap">
                       <span
-                        class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium"
+                        class="inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[11px] font-medium"
                         [class]="statusBadgeClass(cliente.estatus)"
                       >
                         <span class="h-1.5 w-1.5 rounded-full" [class]="statusDotClass(cliente.estatus)"></span>
@@ -230,13 +230,13 @@ import { ToastService } from '../../services/toast.service';
                       </span>
                     </td>
 
-                    <td class="px-3 py-3.5 whitespace-nowrap">
+                    <td class="px-2.5 py-3 whitespace-nowrap">
                       <div class="inline-flex items-center gap-1">
                         <a
                           [href]="buildWhatsAppUrl(cliente)"
                           target="_blank"
                           rel="noopener"
-                          class="inline-flex items-center gap-1 rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2 py-1.5 text-xs font-medium text-emerald-300 hover:bg-emerald-500/20 transition-colors"
+                          class="inline-flex items-center gap-1 rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2 py-1 text-[11px] font-medium text-emerald-300 hover:bg-emerald-500/20 transition-colors"
                           title="Enviar enlace del pase por WhatsApp"
                         >
                           WhatsApp
@@ -244,7 +244,7 @@ import { ToastService } from '../../services/toast.service';
                         <button
                           type="button"
                           (click)="copyPassUrl(cliente)"
-                          class="inline-flex items-center justify-center rounded-md border border-white/10 bg-white/[0.03] p-1.5 text-zinc-300 hover:bg-white/[0.08] hover:text-white transition-colors"
+                          class="inline-flex items-center justify-center rounded-md border border-white/10 bg-white/[0.03] p-1 text-zinc-300 hover:bg-white/[0.08] hover:text-white transition-colors"
                           title="Copiar enlace de pase móvil"
                           aria-label="Copiar enlace"
                         >
@@ -256,7 +256,7 @@ import { ToastService } from '../../services/toast.service';
                           [href]="buildPassPath(cliente.access_token)"
                           target="_blank"
                           rel="noopener"
-                          class="inline-flex items-center justify-center rounded-md border border-white/10 bg-white/[0.03] p-1.5 text-zinc-400 hover:bg-white/[0.08] hover:text-white transition-colors"
+                          class="inline-flex items-center justify-center rounded-md border border-white/10 bg-white/[0.03] p-1 text-zinc-400 hover:bg-white/[0.08] hover:text-white transition-colors"
                           title="Abrir pase móvil"
                           aria-label="Abrir vista móvil"
                         >
@@ -267,22 +267,22 @@ import { ToastService } from '../../services/toast.service';
                       </div>
                     </td>
 
-                    <td class="px-4 py-3.5 text-right whitespace-nowrap">
+                    <td class="px-3.5 py-3 text-right whitespace-nowrap">
                       <div class="inline-flex items-center justify-end gap-1.5">
                         <button
                           type="button"
                           [disabled]="busyActionId() === cliente.id"
                           (click)="simularVencimiento(cliente)"
-                          class="rounded-lg border border-red-500/30 bg-red-500/10 px-2.5 py-1.5 text-xs font-medium text-red-300 hover:bg-red-500/20 disabled:opacity-50 transition-colors"
+                          class="rounded-lg border border-red-500/30 bg-red-500/10 px-2 py-1.5 text-[11px] font-medium text-red-300 hover:bg-red-500/20 disabled:opacity-50 transition-colors"
                         >
-                          Marcar vencido
+                          Vencer
                         </button>
 
                         <button
                           type="button"
                           [disabled]="busyActionId() === cliente.id"
                           (click)="generarCobroCodi(cliente)"
-                          class="rounded-lg bg-emerald-500 px-2.5 py-1.5 text-xs font-semibold text-zinc-950 hover:bg-emerald-400 disabled:opacity-50 transition-colors"
+                          class="rounded-lg bg-emerald-500 px-2.5 py-1.5 text-[11px] font-semibold text-zinc-950 hover:bg-emerald-400 disabled:opacity-50 transition-colors"
                         >
                           {{ busyActionId() === cliente.id ? 'Generando...' : 'Cobrar CoDi' }}
                         </button>
