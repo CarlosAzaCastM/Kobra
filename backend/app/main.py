@@ -36,7 +36,7 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origins,
-    allow_origin_regex=r"https://.*\.(pages\.dev|up\.railway\.app|ngrok-free\.(app|dev)|trycloudflare\.com)",
+    allow_origin_regex=r"https://.*\.(pages\.dev|workers\.dev|up\.railway\.app|ngrok-free\.(app|dev)|trycloudflare\.com)",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

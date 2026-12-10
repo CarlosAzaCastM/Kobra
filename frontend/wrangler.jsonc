@@ -1,0 +1,11 @@
+{
+  "name": "kobra-app",
+  "compatibility_date": "2026-12-10",
+  "build": {
+    "command": "npm run build"
+  },
+  "assets": {
+    "directory": "./dist/kobra/browser",
+    "not_found_handling": "single-page-application"
+  }
+}
