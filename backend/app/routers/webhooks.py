@@ -277,7 +277,7 @@ async def receive_pey_webhook(
                 cliente_id=cliente.id,
                 cliente_nombre=cliente.nombre,
                 tipo_evento="ACCESO_REACTIVADO",
-                descripcion=f"Pase digital reactivado en vivo. Nueva fecha de corte: {cliente.fecha_corte.isoformat()}.",
+                descripcion=f"Pase digital habilitado. Nueva fecha de corte: {cliente.fecha_corte.isoformat()}.",
             )
         )
 

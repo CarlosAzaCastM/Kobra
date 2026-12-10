@@ -80,11 +80,11 @@ Abre **`http://localhost:4200`**.
 
 | Ruta | Descripción |
 | :--- | :--- |
-| `/` | Landing interactiva con simulador dividido en vivo (consola CRM + pase móvil por SSE), evidencia de liquidación real y flujo en 4 pasos. |
-| `/dashboard` | KPIs en tiempo real (`Clientes activos`, `Vencidos / Por cobrar`, `Total cobrado · $0 comisión CoDi`) y feed de conciliación en vivo. |
-| `/clientes` | Buscador, filtros por estatus, enlace copiable al pase móvil, acción **Simular vencimiento** y **Generar cobro CoDi** con modal QR. |
-| `/mi-acceso/:token` | Pase digital mobile-first sin barra administrativa. Transiciona en vivo (sin recargar) de rojo (`ACCESO BLOQUEADO`) a verde esmeralda (`ACCESO ACTIVO`) al confirmarse el pago vía webhook. |
-| `/bitacora` | Auditoria tecnica de cada webhook recibido (`Valida` / `Invalida`, HTTP status e inspector de payload JSON). |
+| `/` | Presentación del producto, vista interactiva de recepción + pase móvil con cobros CoDi® reales y evidencia del último pago verificado. |
+| `/dashboard` | Resumen general con KPIs (`Clientes activos`, `Vencidos / Por cobrar`, `Total cobrado · $0 comisión CoDi`), pagos recibidos y actividad reciente. |
+| `/clientes` | Buscador, filtros por estatus, enlace copiable al pase móvil, acción **Marcar vencido** y **Cobrar CoDi** con modal QR oficial. |
+| `/mi-acceso/:token` | Credencial digital mobile-first con guía de pago CoDi®, botón **Guardar imagen QR (PNG)** y reactivación automática al confirmarse el pago vía webhook. |
+| `/bitacora` | Auditoría técnica de cada notificación bancaria recibida (`Válida` / `Inválida`, código HTTP e inspector de encabezados y payload JSON). |
 
 > **Pase de demo precargado ($1.00 MXN):** `http://localhost:4200/mi-acceso/kbr-sofia-demo01`
 

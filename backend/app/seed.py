@@ -24,7 +24,7 @@ def init_db_and_seed(db: Session) -> dict[str, int | bool]:
             nombre="Sofía Ramírez",
             email="sofia.ramirez@kobra-demo.mx",
             telefono="5512345678",
-            plan_servicio="Pase Demo Live · Acceso Total",
+            plan_servicio="Membresía Acceso Total",
             monto=Decimal("1.00"),
             fecha_corte=today - timedelta(days=1),
             estatus="Vencido",

@@ -1,4 +1,4 @@
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import desc, select
@@ -11,6 +11,21 @@ from app.services.pey_service import generate_qr_data_uri, pey_service
 from app.services.sse_manager import sse_broker
 
 router = APIRouter(prefix="/api", tags=["Clientes y Acceso"])
+
+
+def expire_stale_charges(cliente: Cliente) -> bool:
+    """Mark pending CoDi QRs as Expirado once expires_at has passed."""
+    now = datetime.now(timezone.utc)
+    changed = False
+    for cobro in cliente.cobros:
+        if cobro.estatus == "Pendiente" and cobro.expires_at is not None:
+            exp = cobro.expires_at
+            if exp.tzinfo is None:
+                exp = exp.replace(tzinfo=timezone.utc)
+            if exp <= now:
+                cobro.estatus = "Expirado"
+                changed = True
+    return changed
 
 
 def sync_expiration_status(cliente: Cliente) -> bool:
@@ -64,6 +79,8 @@ def list_clientes(
     for c in clientes:
         if sync_expiration_status(c):
             dirty = True
+        if expire_stale_charges(c):
+            dirty = True
     if dirty:
         db.commit()
     return [_serialize_cliente(c) for c in clientes]
@@ -86,7 +103,7 @@ def simular_vencimiento(cliente_id: int, db: Session = Depends(get_db)) -> Clien
             cliente_id=cliente.id,
             cliente_nombre=cliente.nombre,
             tipo_evento="CORTE_SIMULADO",
-            descripcion=f"Corte vencido ({cliente.fecha_corte.isoformat()}). Pase digital bloqueado automaticamente.",
+            descripcion=f"Corte vencido ({cliente.fecha_corte.isoformat()}). Pase digital pausado automáticamente.",
         )
     )
     db.commit()
@@ -204,7 +221,10 @@ def get_acceso_cliente(token: str, db: Session = Depends(get_db)) -> AccesoClien
             detail="Pase digital no encontrado",
         )
 
-    if sync_expiration_status(cliente):
+    dirty = sync_expiration_status(cliente)
+    if expire_stale_charges(cliente):
+        dirty = True
+    if dirty:
         db.commit()
         db.refresh(cliente)
 

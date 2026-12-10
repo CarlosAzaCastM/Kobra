@@ -107,6 +107,9 @@ import { ToastService } from '../../services/toast.service';
                       </p>
                       <p class="text-[11px] text-zinc-500 mt-0.5 font-mono">
                         Referencia: {{ cobro.num_ref || cobro.pey_codi_qr_id || '—' }}
+                        @if (cobro.expires_at) {
+                          · Válido hasta {{ cobro.expires_at | date: 'HH:mm' }}
+                        }
                       </p>
                     </div>
 
@@ -125,6 +128,17 @@ import { ToastService } from '../../services/toast.service';
                         class="rounded-xl border border-white/15 bg-white/[0.04] px-3.5 py-2.5 text-xs font-medium text-zinc-200 hover:bg-white/[0.08] transition-colors"
                       >
                         Copiar referencia
+                      </button>
+                    </div>
+
+                    <div class="text-center">
+                      <button
+                        type="button"
+                        [disabled]="generatingQr()"
+                        (click)="generarNuevoQr(a.cliente_id)"
+                        class="text-[11px] text-zinc-400 hover:text-white underline underline-offset-4 disabled:opacity-50 transition-colors"
+                      >
+                        {{ generatingQr() ? 'Generando nuevo código...' : '¿Expiró el QR? Generar uno nuevo' }}
                       </button>
                     </div>
 
@@ -147,13 +161,21 @@ import { ToastService } from '../../services/toast.service';
                       </ol>
                     </div>
                   } @else {
-                    <div class="rounded-2xl border border-white/10 bg-white/[0.03] p-6 text-center space-y-2">
+                    <div class="rounded-2xl border border-white/10 bg-white/[0.03] p-6 text-center space-y-3">
                       <p class="text-sm font-medium text-zinc-200">
-                        Aún no hay un código de pago activo
+                        Tu código de pago expiró o aún no se ha emitido
                       </p>
                       <p class="text-xs text-zinc-400 leading-relaxed">
-                        Solicita en recepción que generen tu cobro CoDi®. El código aparecerá aquí automáticamente.
+                        Genera un código QR CoDi® vigente para liquidar tu mensualidad desde tu app bancaria sin comisiones.
                       </p>
+                      <button
+                        type="button"
+                        [disabled]="generatingQr()"
+                        (click)="generarNuevoQr(a.cliente_id)"
+                        class="w-full rounded-xl bg-emerald-500 px-4 py-2.5 text-xs font-semibold text-zinc-950 hover:bg-emerald-400 disabled:opacity-50 transition-colors"
+                      >
+                        {{ generatingQr() ? 'Generando código CoDi®...' : 'Generar código QR CoDi®' }}
+                      </button>
                     </div>
                   }
                 </div>
@@ -254,6 +276,7 @@ export class MiAccesoComponent implements OnInit {
   readonly notFound = signal<boolean>(false);
   readonly acceso = signal<AccesoCliente | null>(null);
   readonly justUnlocked = signal<boolean>(false);
+  readonly generatingQr = signal<boolean>(false);
   readonly liveClock = signal<Date>(new Date());
 
   readonly isBlocked = computed(() => this.acceso()?.estatus === 'Vencido');
@@ -324,6 +347,21 @@ export class MiAccesoComponent implements OnInit {
           }
         }
       });
+  }
+
+  generarNuevoQr(clienteId: number): void {
+    this.generatingQr.set(true);
+    this.api.generarCobroCodi(clienteId).subscribe({
+      next: (cobro) => {
+        this.generatingQr.set(false);
+        this.acceso.update((prev) => (prev ? { ...prev, cobro_pendiente: cobro } : prev));
+        this.toast.show('Código CoDi® generado', 'success', 'Válido por 30 minutos para pagar desde tu banco.');
+      },
+      error: () => {
+        this.generatingQr.set(false);
+        this.toast.show('No se pudo generar el código', 'danger', 'Intenta nuevamente en unos segundos.');
+      },
+    });
   }
 
   downloadQrPng(cobro: Cobro): void {
