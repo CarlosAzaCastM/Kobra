@@ -1,9 +1,11 @@
 import asyncio
 from contextlib import asynccontextmanager
 import logging
+from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 
 from app.config import settings
 from app.database import SessionLocal
@@ -12,6 +14,7 @@ from app.seed import init_db_and_seed
 from app.services.sse_manager import sse_broker
 
 logger = logging.getLogger("kobra")
+STATIC_DIR = (Path(__file__).resolve().parent.parent / "static").resolve()
 
 
 @asynccontextmanager
@@ -57,3 +60,20 @@ def healthcheck() -> dict[str, object]:
         "webhook_secret_configured": settings.is_webhook_secret_configured,
         "sse_connections": sse_broker.active_connections,
     }
+
+
+@app.get("/{full_path:path}", include_in_schema=False)
+def serve_frontend_spa(full_path: str) -> FileResponse:
+    if full_path == "api" or full_path.startswith("api/"):
+        raise HTTPException(status_code=404, detail="Endpoint no encontrado")
+
+    index_file = STATIC_DIR / "index.html"
+    if not index_file.is_file():
+        raise HTTPException(status_code=404, detail="Frontend no compilado")
+
+    if full_path:
+        candidate = (STATIC_DIR / full_path).resolve()
+        if candidate.is_relative_to(STATIC_DIR) and candidate.is_file():
+            return FileResponse(candidate)
+
+    return FileResponse(index_file)
