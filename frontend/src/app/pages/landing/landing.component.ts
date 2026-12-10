@@ -3,7 +3,7 @@ import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angula
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { KobraLogoComponent } from '../../components/kobra-logo.component';
-import { AccesoCliente, Cobro, DashboardSummary, SimularWebhookDemoResponse } from '../../models/kobra.models';
+import { AccesoCliente, Cobro, DashboardSummary, LiveFeedEvent, SimularWebhookDemoResponse } from '../../models/kobra.models';
 import { KobraApiService } from '../../services/kobra-api.service';
 import { RealtimeService } from '../../services/realtime.service';
 import { ToastService } from '../../services/toast.service';
@@ -366,6 +366,27 @@ import { ToastService } from '../../services/toast.service';
             <span class="mt-1 block text-xs text-zinc-500">Rechazo HTTP 401 a firmas invalidas</span>
           </div>
         </div>
+
+        @if (latestVerifiedPayment(); as ev) {
+          <div class="mt-4 rounded-xl border border-emerald-500/25 bg-emerald-500/[0.06] px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-0.5">
+              <div class="flex items-center gap-2 text-xs font-mono text-emerald-400">
+                <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+                <span>Ultimo pago conciliado en vivo · {{ ev.created_at | date: 'dd MMM yyyy HH:mm:ss' }}</span>
+              </div>
+              <p class="text-sm font-semibold text-white">
+                {{ ev.cliente_nombre }} ·
+                <span class="font-mono text-emerald-300">
+                  {{ (ev.monto ?? 0) | currency: 'MXN' : 'symbol-narrow' : '1.2-2' }} MXN
+                </span>
+              </p>
+            </div>
+            <div class="text-left sm:text-right font-mono text-xs">
+              <span class="block text-zinc-400">Folio de rastreo</span>
+              <span class="text-emerald-300 font-semibold break-all">{{ ev.folio_rastreo || 'Verificado' }}</span>
+            </div>
+          </div>
+        }
       </section>
 
       <!-- 4-Step Sequence -->
@@ -425,6 +446,7 @@ export class LandingComponent implements OnInit {
   readonly demoToken = 'kbr-sofia-demo01';
   readonly acceso = signal<AccesoCliente | null>(null);
   readonly summary = signal<DashboardSummary | null>(null);
+  readonly latestVerifiedPayment = signal<LiveFeedEvent | null>(null);
   readonly busy = signal<boolean>(false);
   readonly lastSim = signal<SimularWebhookDemoResponse | null>(null);
 
@@ -458,6 +480,13 @@ export class LandingComponent implements OnInit {
     });
     this.api.getDashboardSummary().subscribe({
       next: (s) => this.summary.set(s),
+      error: () => {},
+    });
+    this.api.getDashboardFeed().subscribe({
+      next: (events) => {
+        const verified = events.find((e) => e.webhook_verificado && e.estatus_evento === 'conciliado') ?? null;
+        this.latestVerifiedPayment.set(verified);
+      },
       error: () => {},
     });
   }

@@ -2,7 +2,7 @@ import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { DashboardSummary, LiveFeedEvent } from '../../models/kobra.models';
+import { ActividadCRM, DashboardSummary, LiveFeedEvent } from '../../models/kobra.models';
 import { KobraApiService } from '../../services/kobra-api.service';
 import { RealtimeService } from '../../services/realtime.service';
 import { ToastService } from '../../services/toast.service';
@@ -244,6 +244,44 @@ import { ToastService } from '../../services/toast.service';
           </ul>
         }
       </section>
+
+      <!-- CRM Activity Timeline -->
+      <section class="kobra-card rounded-xl overflow-hidden">
+        <div class="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between border-b border-white/[0.08] px-5 py-4">
+          <h2 class="text-sm font-semibold text-white">Timeline de actividad CRM</h2>
+          <span class="text-xs font-mono text-zinc-500">
+            Cortes · Cobros CoDi · Conciliaciones · Accesos
+          </span>
+        </div>
+
+        @if (actividades().length === 0) {
+          <div class="px-6 py-10 text-center text-xs text-zinc-500">
+            Sin eventos registrados en el historial CRM todavía.
+          </div>
+        } @else {
+          <ul class="divide-y divide-white/[0.06]">
+            @for (act of actividades(); track act.id) {
+              <li class="flex flex-col gap-2 px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between hover:bg-white/[0.02] transition-colors">
+                <div class="flex items-start sm:items-center gap-3 min-w-0">
+                  <span class="font-mono text-xs text-zinc-500 tabular-nums shrink-0 mt-0.5 sm:mt-0">
+                    {{ act.created_at | date: 'dd/MM HH:mm:ss' }}
+                  </span>
+                  <span
+                    class="inline-flex rounded-md border px-2 py-0.5 font-mono text-[11px] font-medium shrink-0"
+                    [class]="activityBadgeClass(act.tipo_evento)"
+                  >
+                    {{ act.tipo_evento }}
+                  </span>
+                  <div class="min-w-0">
+                    <span class="text-sm font-medium text-zinc-100">{{ act.cliente_nombre }}</span>
+                    <p class="text-xs text-zinc-400 mt-0.5">{{ act.descripcion }}</p>
+                  </div>
+                </div>
+              </li>
+            }
+          </ul>
+        }
+      </section>
     </div>
   `,
 })
@@ -256,6 +294,7 @@ export class DashboardComponent implements OnInit {
   readonly loading = signal<boolean>(true);
   readonly summary = signal<DashboardSummary | null>(null);
   readonly feed = signal<LiveFeedEvent[]>([]);
+  readonly actividades = signal<ActividadCRM[]>([]);
 
   ngOnInit(): void {
     this.loadInitialData();
@@ -279,12 +318,33 @@ export class DashboardComponent implements OnInit {
       next: (events) => this.feed.set(events),
       error: () => {},
     });
+
+    this.refreshActividad();
   }
 
   private refreshSummary(): void {
     this.api.getDashboardSummary().subscribe({
       next: (data) => this.summary.set(data),
     });
+  }
+
+  private refreshActividad(): void {
+    this.api.getActividadCRM().subscribe({
+      next: (items) => this.actividades.set(items.slice(0, 15)),
+      error: () => {},
+    });
+  }
+
+  activityBadgeClass(tipo: string): string {
+    switch (tipo) {
+      case 'PAGO_CONFIRMADO':
+      case 'ACCESO_REACTIVADO':
+        return 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300';
+      case 'CORTE_SIMULADO':
+        return 'border-red-500/30 bg-red-500/10 text-red-300';
+      default:
+        return 'border-white/15 bg-white/[0.04] text-zinc-300';
+    }
   }
 
   private subscribeRealtime(): void {
@@ -294,6 +354,7 @@ export class DashboardComponent implements OnInit {
       .subscribe((msg) => {
         if (msg.event === 'pago_conciliado') {
           this.refreshSummary();
+          this.refreshActividad();
           const newEvent: LiveFeedEvent = {
             id: Number(msg['log_id'] ?? Date.now()),
             tipo: String(msg['event_type'] ?? 'codi.qr.payment_received'),
@@ -311,8 +372,9 @@ export class DashboardComponent implements OnInit {
             'success',
             `$${Number(newEvent.monto ?? 0).toFixed(2)} MXN acreditado con $0 comisión.`
           );
-        } else if (msg.event === 'cliente_actualizado') {
+        } else if (msg.event === 'cliente_actualizado' || msg.event === 'cobro_generado') {
           this.refreshSummary();
+          this.refreshActividad();
         } else if (msg.event === 'webhook_recibido') {
           const isValid = Boolean(msg['firma_valida']);
           const newEvent: LiveFeedEvent = {

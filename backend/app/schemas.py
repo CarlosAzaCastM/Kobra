@@ -44,7 +44,7 @@ class ClienteOut(BaseModel):
 class GenerarCobroRequest(BaseModel):
     monto: Decimal | None = Field(default=None, gt=0, le=1000000)
     concepto: str | None = Field(default=None, max_length=120)
-    expiration: int = Field(default=1800, ge=60, le=86400)
+    expiration: int = Field(default=1800, ge=360, le=86400)
 
 
 class AccesoClienteOut(BaseModel):
