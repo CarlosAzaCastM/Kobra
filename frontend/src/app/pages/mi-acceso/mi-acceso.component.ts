@@ -15,25 +15,24 @@ import { ToastService } from '../../services/toast.service';
   template: `
     <div
       class="min-h-screen w-full transition-colors duration-700 ease-out flex flex-col items-center justify-between px-4 py-5 sm:py-8"
-      [class]="loading() || notFound() ? 'bg-[#09090B]' : isBlocked() ? 'bg-[#991B1B]' : 'bg-[#065F46]'"
+      [class]="loading() || notFound() ? 'bg-[#09090B]' : isBlocked() ? 'bg-[#7F1D1D]' : 'bg-[#064E3B]'"
     >
-      <!-- Top Brand + Live Signal -->
+      <!-- Top Brand Bar -->
       <header class="w-full max-w-md flex items-center justify-between">
-        <div class="flex items-center gap-2">
-          <div class="h-8 w-8 rounded-lg bg-black/25 border border-white/20 flex items-center justify-center text-white">
+        <div class="flex items-center gap-2.5">
+          <div class="h-8 w-8 rounded-lg bg-black/25 border border-white/15 flex items-center justify-center text-white">
             <kbr-logo variant="mono" size="sm" />
           </div>
           <span class="text-base font-bold tracking-tight text-white">Kobra</span>
         </div>
 
-        <div class="inline-flex items-center gap-1.5 rounded-full bg-black/25 border border-white/15 px-3 py-1 text-xs font-mono text-white/90">
-          <span class="h-2 w-2 rounded-full bg-white animate-pulse"></span>
-          <span>En vivo</span>
-        </div>
+        <span class="rounded-full bg-black/25 border border-white/15 px-3 py-1 text-xs font-medium text-white/90">
+          Pase de miembro
+        </span>
       </header>
 
-      <!-- Main Mobile Pass Surface -->
-      <main class="w-full max-w-md my-auto py-6">
+      <!-- Main Mobile Pass Card -->
+      <main class="w-full max-w-md my-auto py-5">
         @if (loading()) {
           <div class="rounded-3xl bg-[#111114] border border-white/10 p-6 space-y-5 animate-pulse">
             <div class="mx-auto h-14 w-14 rounded-2xl bg-white/10"></div>
@@ -43,185 +42,202 @@ import { ToastService } from '../../services/toast.service';
           </div>
         } @else if (notFound()) {
           <div class="rounded-3xl bg-[#111114] border border-white/10 p-8 text-center">
-            <p class="text-lg font-semibold text-white">Pase digital no encontrado</p>
+            <p class="text-lg font-semibold text-white">Pase no encontrado</p>
             <p class="mt-2 text-sm text-zinc-400">
-              Verifica que el enlace proporcionado por tu gimnasio o espacio sea correcto.
+              Verifica que el enlace proporcionado por tu gimnasio o establecimiento sea correcto.
             </p>
           </div>
         } @else {
           @if (acceso(); as a) {
-          <!-- STATE 1: BLOQUEADO (VENCIDO) -->
-          @if (isBlocked()) {
-            <article
-              class="rounded-3xl bg-[#111114]/95 border border-red-400/35 overflow-hidden shadow-2xl transition-all duration-500"
-            >
-              <!-- High-contrast Crimson Alert Header -->
-              <div class="bg-[#EF4444] px-6 py-6 text-center text-white">
-                <div
-                  class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#991B1B]/60 border border-white/25"
-                >
-                  <svg class="h-8 w-8 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                    <path
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z"
-                    />
-                  </svg>
-                </div>
-
-                <h1 class="mt-3.5 text-xl font-extrabold tracking-tight leading-tight">
-                  ACCESO BLOQUEADO
-                </h1>
-                <p class="mt-1 text-sm font-medium text-red-50">
-                  Adeudo pendiente
-                </p>
-              </div>
-
-              <!-- Payment Body -->
-              <div class="p-6 space-y-5">
-                <div class="flex items-center justify-between border-b border-white/[0.08] pb-4">
-                  <div class="min-w-0 pr-3">
-                    <p class="text-base font-semibold text-white truncate">{{ a.nombre }}</p>
-                    <p class="text-xs text-zinc-400 truncate mt-0.5">{{ a.plan_servicio }}</p>
-                  </div>
-                  <div class="text-right shrink-0">
-                    <span class="block text-[11px] text-zinc-400">Monto a pagar</span>
-                    <span class="font-mono text-2xl font-bold text-red-400 tabular-nums">
-                      {{ (a.cobro_pendiente?.monto ?? a.monto) | currency: 'MXN' : 'symbol-narrow' : '1.2-2' }}
-                    </span>
-                    <span class="font-mono text-[11px] text-zinc-500 ml-1">MXN</span>
-                  </div>
-                </div>
-
-                @if (a.cobro_pendiente; as cobro) {
-                  <!-- High-res CoDi QR Card -->
-                  <div class="rounded-2xl bg-white p-4 text-center">
-                    @if (cobro.qr_image_data) {
-                      <img
-                        [src]="cobro.qr_image_data"
-                        alt="Código QR CoDi"
-                        class="mx-auto h-56 w-56 object-contain"
+            <!-- STATE 1: ACCESO PAUSADO / PAGO PENDIENTE -->
+            @if (isBlocked()) {
+              <article
+                class="rounded-3xl bg-[#111114] border border-red-400/30 overflow-hidden shadow-2xl transition-all duration-500"
+              >
+                <!-- Header -->
+                <div class="bg-[#DC2626] px-6 py-5 text-center text-white">
+                  <div
+                    class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-black/20 border border-white/20"
+                  >
+                    <svg class="h-6 w-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z"
                       />
-                    }
-                    <p class="mt-2 text-xs font-semibold text-zinc-900">
-                      Escanea con tu app bancaria vía CoDi
-                    </p>
-                    <p class="text-[11px] text-zinc-500 mt-0.5">
-                      Tu acceso se reactiva al instante al confirmar el pago · $0 comisión
-                    </p>
+                    </svg>
                   </div>
 
-                  <div class="flex items-center justify-between rounded-xl bg-white/[0.04] border border-white/[0.08] px-4 py-3 text-xs">
-                    <div>
-                      <span class="text-zinc-500 block">Referencia CoDi</span>
-                      <span class="font-mono text-sm font-semibold text-white tabular-nums">
-                        {{ cobro.num_ref || cobro.pey_codi_qr_id || '—' }}
-                      </span>
-                    </div>
-                    <button
-                      type="button"
-                      (click)="copyReference(cobro)"
-                      class="rounded-lg bg-red-500 px-3.5 py-2 text-xs font-semibold text-white hover:bg-red-400 transition-colors"
-                    >
-                      Copiar referencia
-                    </button>
-                  </div>
-                } @else {
-                  <div class="rounded-2xl border border-white/10 bg-white/[0.03] p-6 text-center space-y-2">
-                    <p class="text-sm font-medium text-zinc-200">
-                      Esperando orden de cobro CoDi
-                    </p>
-                    <p class="text-xs text-zinc-400 leading-relaxed">
-                      Solicita en recepción generar tu código CoDi. Aparecerá automáticamente en esta pantalla en cuanto se emita.
-                    </p>
-                  </div>
-                }
-
-                <p class="text-center text-[11px] text-zinc-500">
-                  Escuchando confirmación bancaria en tiempo real · Sin recargar pantalla
-                </p>
-              </div>
-            </article>
-          } @else {
-            <!-- STATE 2: ACCESO ACTIVO (LIBERADO EN VIVO) -->
-            <article
-              class="rounded-3xl bg-[#111114]/95 border border-emerald-400/40 overflow-hidden shadow-2xl animate-scale-pop"
-            >
-              <!-- Vivid Emerald Header -->
-              <div class="bg-[#10B981] px-6 py-6 text-center text-zinc-950">
-                <div
-                  class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#065F46] text-white shadow-inner"
-                >
-                  <svg class="h-9 w-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8">
-                    <path
-                      class="animate-check-draw"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      d="M4.5 12.75l6 6 9-13.5"
-                    />
-                  </svg>
-                </div>
-
-                <h1 class="mt-3.5 text-2xl font-extrabold tracking-tight text-white">
-                  ACCESO ACTIVO
-                </h1>
-                <p class="mt-1 text-sm font-semibold text-emerald-950">
-                  {{ justUnlocked() ? 'Pago confirmado al instante' : 'Membresía vigente · Bienvenido' }}
-                </p>
-              </div>
-
-              <!-- Digital Entry Pass Body -->
-              <div class="p-6 space-y-5">
-                <div class="flex items-start justify-between border-b border-white/[0.08] pb-4">
-                  <div class="min-w-0 pr-3">
-                    <p class="text-lg font-bold text-white truncate">{{ a.nombre }}</p>
-                    <p class="text-xs text-zinc-400 truncate mt-0.5">{{ a.plan_servicio }}</p>
-                  </div>
-                  <div class="text-right shrink-0">
-                    <span class="block text-[11px] text-zinc-400">Vigencia hasta</span>
-                    <span class="font-mono text-sm font-semibold text-emerald-400 tabular-nums">
-                      {{ a.fecha_corte | date: 'dd MMM yyyy' : 'UTC' }}
-                    </span>
-                  </div>
-                </div>
-
-                <!-- Dynamic Entry Pass QR -->
-                <div class="rounded-2xl bg-white p-4 text-center">
-                  <img
-                    [src]="a.pass_qr_image"
-                    alt="Pase digital de entrada"
-                    class="mx-auto h-52 w-52 object-contain"
-                  />
-                  <p class="mt-2 text-xs font-semibold text-zinc-900">
-                    Presenta este pase en el lector de entrada
+                  <h1 class="mt-3 text-xl font-extrabold tracking-tight leading-tight">
+                    ACCESO BLOQUEADO
+                  </h1>
+                  <p class="mt-1 text-xs font-medium text-red-100">
+                    Tienes un pago pendiente para reactivar tu entrada
                   </p>
                 </div>
 
-                <!-- Live Clock + Last Verified Folio -->
-                <div class="grid grid-cols-2 gap-3 rounded-xl bg-white/[0.04] border border-white/[0.08] p-3.5">
-                  <div>
-                    <span class="block text-[11px] text-zinc-400">Reloj en vivo</span>
-                    <span class="font-mono text-lg font-semibold text-white tabular-nums">
-                      {{ liveClock() | date: 'HH:mm:ss' }}
-                    </span>
+                <!-- Body -->
+                <div class="p-5 sm:p-6 space-y-5">
+                  <div class="flex items-center justify-between border-b border-white/[0.08] pb-4">
+                    <div class="min-w-0 pr-3">
+                      <p class="text-base font-semibold text-white truncate">{{ a.nombre }}</p>
+                      <p class="text-xs text-zinc-400 truncate mt-0.5">{{ a.plan_servicio }}</p>
+                    </div>
+                    <div class="text-right shrink-0">
+                      <span class="block text-[11px] text-zinc-400">Total a pagar</span>
+                      <span class="font-mono text-2xl font-bold text-white tabular-nums">
+                        {{ (a.cobro_pendiente?.monto ?? a.monto) | currency: 'MXN' : 'symbol-narrow' : '1.2-2' }}
+                      </span>
+                      <span class="font-mono text-[11px] text-zinc-400 ml-1">MXN</span>
+                    </div>
                   </div>
-                  <div class="text-right">
-                    <span class="block text-[11px] text-zinc-400">Último folio CoDi</span>
-                    <span class="font-mono text-xs font-medium text-emerald-300 tabular-nums break-all">
-                      {{ a.ultimo_folio_rastreo || 'Vigente' }}
-                    </span>
+
+                  @if (a.cobro_pendiente; as cobro) {
+                    <!-- QR Card -->
+                    <div class="rounded-2xl bg-white p-4 text-center">
+                      @if (cobro.qr_image_data) {
+                        <img
+                          [src]="cobro.qr_image_data"
+                          alt="Código QR CoDi para pago"
+                          class="mx-auto h-52 w-52 object-contain"
+                        />
+                      }
+                      <p class="mt-2 text-xs font-bold text-zinc-900">
+                        Código de cobro CoDi® · $0 comisión
+                      </p>
+                      <p class="text-[11px] text-zinc-500 mt-0.5 font-mono">
+                        Referencia: {{ cobro.num_ref || cobro.pey_codi_qr_id || '—' }}
+                      </p>
+                    </div>
+
+                    <!-- Clear Action Buttons -->
+                    <div class="grid grid-cols-2 gap-2.5">
+                      <button
+                        type="button"
+                        (click)="downloadQrPng(cobro)"
+                        class="rounded-xl bg-white px-3.5 py-2.5 text-xs font-semibold text-zinc-950 hover:bg-zinc-200 transition-colors"
+                      >
+                        Guardar imagen QR
+                      </button>
+                      <button
+                        type="button"
+                        (click)="copyReference(cobro)"
+                        class="rounded-xl border border-white/15 bg-white/[0.04] px-3.5 py-2.5 text-xs font-medium text-zinc-200 hover:bg-white/[0.08] transition-colors"
+                      >
+                        Copiar referencia
+                      </button>
+                    </div>
+
+                    <!-- Step-by-Step Instructions -->
+                    <div class="rounded-2xl bg-white/[0.03] border border-white/[0.08] p-4 space-y-2.5">
+                      <p class="text-xs font-semibold text-zinc-200">¿Cómo pagar desde tu banco?</p>
+                      <ol class="space-y-2 text-xs text-zinc-400 leading-relaxed">
+                        <li class="flex gap-2.5">
+                          <span class="font-mono text-zinc-200 font-semibold shrink-0">1.</span>
+                          <span>Abre tu app bancaria (BBVA, Banorte, Santander, Citibanamex, HSBC, etc.) y entra a <strong class="text-zinc-200 font-medium">CoDi® → Pagar con QR</strong>.</span>
+                        </li>
+                        <li class="flex gap-2.5">
+                          <span class="font-mono text-zinc-200 font-semibold shrink-0">2.</span>
+                          <span>Escanea este código con la cámara — o si estás en el mismo celular, toca <strong class="text-zinc-200 font-medium">Guardar imagen QR</strong> y cárgalo desde tu galería en tu app bancaria.</span>
+                        </li>
+                        <li class="flex gap-2.5">
+                          <span class="font-mono text-zinc-200 font-semibold shrink-0">3.</span>
+                          <span>Autoriza el pago. En segundos esta pantalla cambiará sola a tu <strong class="text-emerald-400 font-medium">pase verde de acceso</strong>, sin enviar comprobante.</span>
+                        </li>
+                      </ol>
+                    </div>
+                  } @else {
+                    <div class="rounded-2xl border border-white/10 bg-white/[0.03] p-6 text-center space-y-2">
+                      <p class="text-sm font-medium text-zinc-200">
+                        Aún no hay un código de pago activo
+                      </p>
+                      <p class="text-xs text-zinc-400 leading-relaxed">
+                        Solicita en recepción que generen tu cobro CoDi®. El código aparecerá aquí automáticamente.
+                      </p>
+                    </div>
+                  }
+                </div>
+              </article>
+            } @else {
+              <!-- STATE 2: ACCESO ACTIVO (CREDENCIAL DIGITAL) -->
+              <article
+                class="rounded-3xl bg-[#111114] border border-emerald-400/35 overflow-hidden shadow-2xl animate-scale-pop"
+              >
+                <!-- Header -->
+                <div class="bg-[#10B981] px-6 py-5 text-center text-zinc-950">
+                  <div
+                    class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#065F46] text-white"
+                  >
+                    <svg class="h-8 w-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8">
+                      <path
+                        class="animate-check-draw"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M4.5 12.75l6 6 9-13.5"
+                      />
+                    </svg>
+                  </div>
+
+                  <h1 class="mt-3 text-2xl font-extrabold tracking-tight text-white">
+                    ACCESO ACTIVO
+                  </h1>
+                  <p class="mt-0.5 text-xs font-semibold text-emerald-950">
+                    {{ justUnlocked() ? 'Pago recibido · Membresía renovada' : 'Membresía vigente' }}
+                  </p>
+                </div>
+
+                <!-- Credential Body -->
+                <div class="p-6 space-y-5">
+                  <div class="flex items-start justify-between border-b border-white/[0.08] pb-4">
+                    <div class="min-w-0 pr-3">
+                      <p class="text-lg font-bold text-white truncate">{{ a.nombre }}</p>
+                      <p class="text-xs text-zinc-400 truncate mt-0.5">{{ a.plan_servicio }}</p>
+                    </div>
+                    <div class="text-right shrink-0">
+                      <span class="block text-[11px] text-zinc-400">Vigente hasta</span>
+                      <span class="font-mono text-sm font-semibold text-emerald-400 tabular-nums">
+                        {{ a.fecha_corte | date: 'dd MMM yyyy' : 'UTC' }}
+                      </span>
+                    </div>
+                  </div>
+
+                  <!-- Entry Pass QR -->
+                  <div class="rounded-2xl bg-white p-4 text-center">
+                    <img
+                      [src]="a.pass_qr_image"
+                      alt="Código de entrada"
+                      class="mx-auto h-52 w-52 object-contain"
+                    />
+                    <p class="mt-2 text-xs font-semibold text-zinc-900">
+                      Muestra este pase en recepción para ingresar
+                    </p>
+                  </div>
+
+                  <!-- Verification Details -->
+                  <div class="grid grid-cols-2 gap-3 rounded-xl bg-white/[0.04] border border-white/[0.08] p-3.5">
+                    <div>
+                      <span class="block text-[11px] text-zinc-400">Hora actual</span>
+                      <span class="font-mono text-base font-semibold text-white tabular-nums">
+                        {{ liveClock() | date: 'HH:mm:ss' }}
+                      </span>
+                    </div>
+                    <div class="text-right">
+                      <span class="block text-[11px] text-zinc-400">Folio bancario</span>
+                      <span class="font-mono text-xs font-medium text-emerald-300 tabular-nums break-all">
+                        {{ a.ultimo_folio_rastreo || 'Al corriente' }}
+                      </span>
+                    </div>
                   </div>
                 </div>
-              </div>
-            </article>
-          }
+              </article>
+            }
           }
         }
       </main>
 
       <!-- Subtle Footer -->
-      <footer class="w-full max-w-md text-center text-[11px] text-white/70 font-mono">
-        Pase verificado por Kobra · {{ token() }}
+      <footer class="w-full max-w-md text-center text-[11px] text-white/60">
+        Credencial digital emitida por Kobra
       </footer>
     </div>
   `,
@@ -243,7 +259,6 @@ export class MiAccesoComponent implements OnInit {
   readonly isBlocked = computed(() => this.acceso()?.estatus === 'Vencido');
 
   ngOnInit(): void {
-    // Live ticking clock every second for dynamic entry pass verification
     const timer = setInterval(() => this.liveClock.set(new Date()), 1000);
     this.destroyRef.onDestroy(() => clearInterval(timer));
 
@@ -294,9 +309,8 @@ export class MiAccesoComponent implements OnInit {
                 }
               : prev
           );
-          // Refresh fresh pass QR image with updated expiration date
           this.loadAccessPass(token, false);
-          this.toast.show('Acceso reactivado', 'success', 'Tu pago CoDi fue confirmado al instante.');
+          this.toast.show('Pago confirmado', 'success', 'Tu pase de acceso ya está activo.');
         } else if (msg.event === 'cliente_actualizado') {
           this.justUnlocked.set(false);
           this.loadAccessPass(token, false);
@@ -304,12 +318,38 @@ export class MiAccesoComponent implements OnInit {
           const newCobro = msg['cobro'] as Cobro | undefined;
           if (newCobro) {
             this.acceso.update((prev) => (prev ? { ...prev, cobro_pendiente: newCobro } : prev));
-            this.toast.show('Nuevo QR CoDi disponible', 'info', 'Escanea el código para reactivar tu acceso.');
+            this.toast.show('Código CoDi listo', 'info', 'Escanea o guarda el QR para pagar.');
           } else {
             this.loadAccessPass(token, false);
           }
         }
       });
+  }
+
+  downloadQrPng(cobro: Cobro): void {
+    const src = cobro.qr_image_data;
+    if (!src) return;
+
+    const img = new Image();
+    img.onload = () => {
+      const size = 800;
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, size, size);
+      ctx.drawImage(img, 0, 0, size, size);
+
+      const link = document.createElement('a');
+      link.download = `kobra-codi-${cobro.num_ref || cobro.id}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      this.toast.show('QR guardado', 'success', 'Ábrelo desde tu galería en la sección CoDi® de tu banco.');
+    };
+    img.src = src;
   }
 
   async copyReference(cobro: Cobro): Promise<void> {

@@ -16,13 +16,13 @@ import { ToastService } from '../../services/toast.service';
       <!-- Header -->
       <header class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 class="text-2xl font-bold tracking-tight text-white">Clientes y fechas de corte</h1>
+          <h1 class="text-2xl font-bold tracking-tight text-white">Clientes y membresías</h1>
           <p class="mt-1 text-sm text-zinc-400">
-            Administra membresías, simula vencimientos en vivo y genera órdenes de cobro CoDi.
+            Administra fechas de corte, controla el acceso digital y emite códigos de cobro CoDi®.
           </p>
         </div>
         <div class="text-xs font-mono text-zinc-500 tabular-nums">
-          {{ filteredClientes().length }} de {{ clientes().length }} registros
+          {{ filteredClientes().length }} de {{ clientes().length }} miembros
         </div>
       </header>
 
@@ -170,7 +170,7 @@ import { ToastService } from '../../services/toast.service';
                           (click)="simularVencimiento(cliente)"
                           class="rounded-lg border border-red-500/30 bg-red-500/10 px-2.5 py-1.5 text-xs font-medium text-red-300 hover:bg-red-500/20 disabled:opacity-50 transition-colors"
                         >
-                          Simular corte
+                          Marcar vencido
                         </button>
 
                         <button
@@ -354,9 +354,9 @@ export class ClientesComponent implements OnInit {
         this.clientes.update((list) => list.map((c) => (c.id === updated.id ? updated : c)));
         this.busyActionId.set(null);
         this.toast.show(
-          'Vencimiento simulado',
+          'Membresía vencida',
           'warning',
-          `${updated.nombre} ahora tiene estatus Vencido y pase bloqueado.`
+          `${updated.nombre} ahora tiene estatus Vencido y su acceso quedó pausado.`
         );
       },
       error: () => {

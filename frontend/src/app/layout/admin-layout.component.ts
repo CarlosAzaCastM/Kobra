@@ -26,16 +26,15 @@ import { RealtimeService } from '../services/realtime.service';
               </div>
             </a>
 
-            <!-- Mobile live indicator -->
-            <div class="flex lg:hidden items-center gap-1.5 text-xs font-mono">
+            <!-- Mobile connection indicator -->
+            <div class="flex lg:hidden items-center gap-1.5 text-xs">
               <span
                 class="h-2 w-2 rounded-full"
                 [class.bg-emerald-400]="realtime.connected()"
-                [class.animate-pulse]="realtime.connected()"
                 [class.bg-zinc-600]="!realtime.connected()"
               ></span>
-              <span [class.text-emerald-400]="realtime.connected()" [class.text-zinc-500]="!realtime.connected()">
-                {{ realtime.connected() ? 'En vivo' : 'Reconectando' }}
+              <span [class.text-zinc-300]="realtime.connected()" [class.text-zinc-500]="!realtime.connected()">
+                {{ realtime.connected() ? 'Sincronizado' : 'Conectando...' }}
               </span>
             </div>
           </div>
@@ -51,7 +50,7 @@ import { RealtimeService } from '../services/realtime.service';
               <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 0 1 3 19.875v-6.75ZM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V8.625ZM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V4.125Z" />
               </svg>
-              <span>Dashboard</span>
+              <span>Resumen</span>
             </a>
 
             <a
@@ -78,25 +77,24 @@ import { RealtimeService } from '../services/realtime.service';
           </nav>
         </div>
 
-        <!-- Desktop SSE Status Footer -->
+        <!-- Desktop Status Footer -->
         <div class="hidden lg:block p-4 border-t border-white/[0.06]">
           <div class="rounded-lg bg-[#111114] border border-white/[0.07] px-3 py-2.5">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-medium text-zinc-400">Canal en tiempo real</span>
-              <span class="flex items-center gap-1.5 text-[11px] font-mono">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-medium text-zinc-400">Estado del sistema</span>
+              <span class="flex items-center gap-1.5 text-[11px] font-medium whitespace-nowrap">
                 <span
-                  class="h-2 w-2 rounded-full"
+                  class="h-1.5 w-1.5 rounded-full"
                   [class.bg-emerald-400]="realtime.connected()"
-                  [class.animate-pulse]="realtime.connected()"
                   [class.bg-amber-400]="!realtime.connected()"
                 ></span>
                 <span [class.text-emerald-400]="realtime.connected()" [class.text-amber-400]="!realtime.connected()">
-                  {{ realtime.connected() ? 'SSE Activo' : 'Conectando' }}
+                  {{ realtime.connected() ? 'Sincronizado' : 'Conectando' }}
                 </span>
               </span>
             </div>
             <p class="mt-1 text-[11px] text-zinc-500">
-              Conciliación automática vía CoDi · 0% comisión
+              Cobros CoDi® · 0% comisión
             </p>
           </div>
         </div>

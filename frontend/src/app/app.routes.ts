@@ -23,7 +23,7 @@ export const routes: Routes = [
         path: 'dashboard',
         loadComponent: () =>
           import('./pages/dashboard/dashboard.component').then((m) => m.DashboardComponent),
-        title: 'Kobra — Dashboard en vivo',
+        title: 'Kobra — Resumen',
       },
       {
         path: 'clientes',

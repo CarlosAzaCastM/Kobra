@@ -3,7 +3,7 @@ import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angula
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { KobraLogoComponent } from '../../components/kobra-logo.component';
-import { AccesoCliente, Cobro, DashboardSummary, LiveFeedEvent, SimularWebhookDemoResponse } from '../../models/kobra.models';
+import { AccesoCliente, Cobro, DashboardSummary, LiveFeedEvent } from '../../models/kobra.models';
 import { KobraApiService } from '../../services/kobra-api.service';
 import { RealtimeService } from '../../services/realtime.service';
 import { ToastService } from '../../services/toast.service';
@@ -26,7 +26,7 @@ import { ToastService } from '../../services/toast.service';
               routerLink="/dashboard"
               class="px-3 py-1.5 rounded-md text-zinc-300 hover:text-white hover:bg-white/[0.05] transition-colors"
             >
-              Dashboard
+              Resumen
             </a>
             <a
               routerLink="/clientes"
@@ -38,75 +38,75 @@ import { ToastService } from '../../services/toast.service';
               routerLink="/bitacora"
               class="hidden sm:inline-flex px-3 py-1.5 rounded-md text-zinc-300 hover:text-white hover:bg-white/[0.05] transition-colors"
             >
-              Bitacora
+              Bitácora
             </a>
             <a
               [routerLink]="['/mi-acceso', demoToken]"
               class="ml-1 px-3.5 py-1.5 rounded-md bg-white text-zinc-950 font-semibold text-xs sm:text-sm hover:bg-zinc-200 transition-colors"
             >
-              Abrir pase movil
+              Ver pase móvil
             </a>
           </nav>
         </div>
       </header>
 
-      <!-- Hero + Immediate Value Proposition -->
+      <!-- Hero -->
       <section class="mx-auto max-w-6xl px-5 sm:px-8 pt-14 pb-12 border-b border-white/[0.08]">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-end">
           <div class="lg:col-span-8 space-y-5">
             <h1 class="text-4xl sm:text-5xl lg:text-[3.25rem] font-extrabold tracking-tight text-white leading-[1.06]">
-              Cobra mensualidades por CoDi y desbloquea el acceso al segundo.
+              Cobra mensualidades con CoDi® y habilita accesos al instante.
             </h1>
             <p class="text-base sm:text-lg text-zinc-400 max-w-2xl leading-relaxed">
-              Kobra vincula la fecha de corte de tus miembros directamente con su pase digital. Sin capturas de WhatsApp, sin comisiones bancarias y con conciliacion criptografica en tiempo real.
+              Kobra conecta las fechas de corte de tu gimnasio, academia o coworking directamente con la credencial digital de cada miembro. Sin capturas por WhatsApp ni comisiones por tarjeta.
             </p>
             <div class="flex flex-wrap items-center gap-3 pt-1">
               <a
                 routerLink="/dashboard"
                 class="px-5 py-2.5 rounded-lg bg-emerald-500 text-zinc-950 font-semibold text-sm hover:bg-emerald-400 transition-colors"
               >
-                Entrar al panel CRM
+                Abrir panel de control
               </a>
               <a
-                href="#simulador"
+                href="#flujo"
                 class="px-5 py-2.5 rounded-lg border border-white/15 text-zinc-200 font-medium text-sm hover:bg-white/[0.06] transition-colors"
               >
-                Probar simulador en vivo
+                Probar cobro real de $1.00
               </a>
             </div>
           </div>
 
           <div class="lg:col-span-4 border-t lg:border-t-0 lg:border-l border-white/[0.08] pt-6 lg:pt-0 lg:pl-8 space-y-4">
             <div class="flex items-baseline justify-between border-b border-white/[0.06] pb-3">
-              <span class="text-xs text-zinc-500">Comision por cobro</span>
+              <span class="text-xs text-zinc-500">Comisión bancaria</span>
               <span class="font-mono text-lg font-semibold text-emerald-400 tabular-nums">$0.00 MXN</span>
             </div>
             <div class="flex items-baseline justify-between border-b border-white/[0.06] pb-3">
-              <span class="text-xs text-zinc-500">Protocolo de validacion</span>
-              <span class="font-mono text-sm text-zinc-200">Standard Webhooks</span>
+              <span class="text-xs text-zinc-500">Liquidación</span>
+              <span class="text-sm font-medium text-zinc-200">Directo a tu cuenta (CoDi®)</span>
             </div>
             <div class="flex items-baseline justify-between">
-              <span class="text-xs text-zinc-500">Canal en vivo</span>
-              <span class="font-mono text-sm text-zinc-200">Server-Sent Events</span>
+              <span class="text-xs text-zinc-500">Activación de acceso</span>
+              <span class="text-sm font-medium text-zinc-200">Automática al pagar</span>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- Live Interactive Split Simulator -->
-      <section id="simulador" class="mx-auto max-w-6xl px-5 sm:px-8 py-14 border-b border-white/[0.08]">
+      <!-- Live Real Payment Flow -->
+      <section id="flujo" class="mx-auto max-w-6xl px-5 sm:px-8 py-14 border-b border-white/[0.08]">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
           <div>
             <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-white">
-              Simulador de ciclo cerrado en vivo
+              Así funciona en tu recepción
             </h2>
             <p class="mt-1.5 text-sm text-zinc-400 max-w-xl">
-              Controla el estado del miembro desde recepcion a la izquierda y observa el pase digital reaccionar al instante a la derecha sin recargar la pantalla.
+              Gestiona la membresía a la izquierda y observa cómo cambia la credencial digital del miembro a la derecha al instante.
             </p>
           </div>
           @if (summary(); as s) {
             <span
-              class="self-start sm:self-auto inline-flex items-center gap-2 rounded-md border px-3 py-1.5 text-xs font-mono whitespace-nowrap shrink-0"
+              class="self-start sm:self-auto inline-flex items-center gap-2 rounded-md border px-3 py-1.5 text-xs font-medium whitespace-nowrap shrink-0"
               [class]="
                 s.pey_configurado
                   ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
@@ -117,23 +117,25 @@ import { ToastService } from '../../services/toast.service';
                 class="h-1.5 w-1.5 rounded-full"
                 [class]="s.pey_configurado ? 'bg-emerald-400' : 'bg-amber-400'"
               ></span>
-              {{ s.pey_configurado ? 'Produccion CoDi activa' : 'Modo demo local (sin API key aun)' }}
+              {{ s.pey_configurado ? 'Cobros CoDi® en producción' : 'Entorno de pruebas' }}
             </span>
           }
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          <!-- Left: Receptionist CRM Console -->
+          <!-- Left: Reception Console -->
           <div class="lg:col-span-7 rounded-2xl border border-white/[0.09] bg-[#111114] overflow-hidden">
             <div class="px-6 py-4 border-b border-white/[0.08] flex items-center justify-between">
               <div>
-                <h3 class="text-sm font-semibold text-white">Consola de recepcion (CRM)</h3>
-                <p class="text-xs text-zinc-500 mt-0.5">Miembro precargado para pruebas de $1.00 MXN</p>
+                <h3 class="text-sm font-semibold text-white">Vista de recepción</h3>
+                <p class="text-xs text-zinc-500 mt-0.5">Cuenta de prueba real configurada a $1.00 MXN</p>
               </div>
-              <span class="inline-flex items-center gap-1.5 text-xs font-mono text-emerald-400">
-                <span class="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                SSE conectado
-              </span>
+              <a
+                routerLink="/clientes"
+                class="text-xs font-medium text-zinc-400 hover:text-white transition-colors"
+              >
+                Ver todos los clientes →
+              </a>
             </div>
 
             @if (acceso(); as a) {
@@ -163,7 +165,7 @@ import { ToastService } from '../../services/toast.service';
                 <!-- Key Fields -->
                 <div class="grid grid-cols-3 gap-4">
                   <div>
-                    <span class="block text-xs text-zinc-500">Cuota</span>
+                    <span class="block text-xs text-zinc-500">Mensualidad</span>
                     <span class="mt-1 block font-mono text-base font-semibold text-white tabular-nums">
                       {{ a.monto | currency: 'MXN' : 'symbol-narrow' : '1.2-2' }}
                     </span>
@@ -175,7 +177,7 @@ import { ToastService } from '../../services/toast.service';
                     </span>
                   </div>
                   <div>
-                    <span class="block text-xs text-zinc-500">Derecho de acceso</span>
+                    <span class="block text-xs text-zinc-500">Acceso</span>
                     <span
                       class="mt-1 block text-sm font-semibold"
                       [class]="isBlocked() ? 'text-red-400' : 'text-emerald-400'"
@@ -185,63 +187,45 @@ import { ToastService } from '../../services/toast.service';
                   </div>
                 </div>
 
-                <!-- Step Controls -->
+                <!-- Real Actions -->
                 <div class="space-y-2.5 pt-2">
                   <button
                     type="button"
                     [disabled]="busy()"
-                    (click)="simularVencimiento()"
+                    (click)="marcarVencida()"
                     class="w-full flex items-center justify-between rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-left text-sm font-medium text-red-200 hover:bg-red-500/20 disabled:opacity-50 transition-colors"
                   >
-                    <span>1. Simular vencimiento de corte</span>
-                    <span class="font-mono text-xs text-red-300">Bloquear pase</span>
+                    <span>1. Marcar membresía vencida</span>
+                    <span class="text-xs text-red-300">Pausa el acceso</span>
                   </button>
 
                   <button
                     type="button"
                     [disabled]="busy()"
                     (click)="generarCobro()"
-                    class="w-full flex items-center justify-between rounded-lg border border-white/15 bg-white/[0.04] px-4 py-3 text-left text-sm font-medium text-zinc-100 hover:bg-white/[0.08] disabled:opacity-50 transition-colors"
-                  >
-                    <span>2. Generar cobro CoDi</span>
-                    <span class="font-mono text-xs text-zinc-400">POST /codi/qr</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    [disabled]="busy() || summary()?.pey_configurado"
-                    (click)="simularWebhookPago()"
                     class="w-full flex items-center justify-between rounded-lg bg-emerald-500 px-4 py-3 text-left text-sm font-semibold text-zinc-950 hover:bg-emerald-400 disabled:opacity-50 transition-colors"
                   >
-                    <span>3. Simular webhook de pago firmado</span>
-                    <span class="font-mono text-xs text-emerald-950">HMAC-SHA256</span>
+                    <span>2. Generar código QR CoDi®</span>
+                    <span class="text-xs text-emerald-950 font-medium">Cobro real de $1.00</span>
                   </button>
-                  <p class="text-xs text-zinc-500 leading-relaxed">
-                    En modo demo firma y verifica un evento Standard Webhooks real contra el backend. Al configurar credenciales de produccion en <span class="font-mono text-zinc-400">backend/.env</span>, este boton se desactiva automaticamente.
-                  </p>
                 </div>
 
-                <!-- Last Verification Printout -->
-                @if (lastSim(); as sim) {
-                  <div class="rounded-xl border border-emerald-500/25 bg-[#09090B] p-4 space-y-1.5 font-mono text-xs">
-                    <div class="flex items-center justify-between text-emerald-400">
-                      <span>Webhook conciliado y verificado</span>
-                      <span>HTTP 200</span>
-                    </div>
-                    <div class="text-zinc-400 truncate">Folio: {{ sim.folio_rastreo }}</div>
-                    <div class="text-zinc-500 truncate">Firma: {{ sim.webhook_signature }}</div>
-                    <div class="text-zinc-400">Nueva vigencia: {{ sim.fecha_corte }}</div>
-                  </div>
-                }
+                <!-- Real Bank Payment Guide -->
+                <div class="rounded-xl border border-white/[0.08] bg-[#0B0B0E] p-4 space-y-1.5">
+                  <p class="text-xs font-semibold text-white">3. Escanea el código desde tu app bancaria</p>
+                  <p class="text-xs text-zinc-400 leading-relaxed">
+                    Abre la sección <strong class="text-zinc-200 font-medium">CoDi®</strong> en tu banco mexicano (BBVA, Banorte, Santander, Citibanamex, HSBC, etc.) y escanea el QR de la derecha. Al confirmar la transferencia de $1.00 MXN, el pase cambia a verde automáticamente y se registra el folio en <a routerLink="/bitacora" class="text-emerald-400 hover:underline">Bitácora</a>.
+                  </p>
+                </div>
               </div>
             } @else {
               <div class="p-8 text-center text-sm text-zinc-500">
-                Conectando con el backend en tiempo real...
+                Cargando datos de la membresía...
               </div>
             }
           </div>
 
-          <!-- Right: Mobile Pass Preview Frame -->
+          <!-- Right: Mobile Pass Preview -->
           <div class="lg:col-span-5 flex flex-col items-center">
             <div class="w-full max-w-[330px] rounded-[2.25rem] border-[6px] border-zinc-800 bg-[#09090B] p-3 shadow-2xl">
               <div class="mx-auto mb-3 h-1.5 w-16 rounded-full bg-zinc-800"></div>
@@ -258,7 +242,7 @@ import { ToastService } from '../../services/toast.service';
                   <!-- Pass Status Header -->
                   <div
                     class="px-5 py-4 text-center transition-colors duration-500"
-                    [class]="isBlocked() ? 'bg-[#EF4444] text-white' : 'bg-[#10B981] text-zinc-950'"
+                    [class]="isBlocked() ? 'bg-[#DC2626] text-white' : 'bg-[#10B981] text-zinc-950'"
                   >
                     <p class="text-sm font-extrabold tracking-tight">
                       {{ isBlocked() ? 'ACCESO BLOQUEADO' : 'ACCESO ACTIVO' }}
@@ -267,7 +251,7 @@ import { ToastService } from '../../services/toast.service';
                       class="text-xs mt-0.5 font-medium"
                       [class]="isBlocked() ? 'text-red-100' : 'text-emerald-950'"
                     >
-                      {{ isBlocked() ? 'Adeudo pendiente' : 'Membresia vigente' }}
+                      {{ isBlocked() ? 'Pago pendiente' : 'Membresía vigente' }}
                     </p>
                   </div>
 
@@ -283,31 +267,31 @@ import { ToastService } from '../../services/toast.service';
                         @if (a.cobro_pendiente?.qr_image_data; as qrImg) {
                           <img
                             [src]="qrImg"
-                            alt="Codigo QR CoDi"
+                            alt="Código QR CoDi"
                             class="mx-auto h-44 w-44 object-contain"
                           />
                         } @else {
                           <div class="h-44 flex items-center justify-center text-xs text-zinc-500">
-                            Genera un cobro CoDi desde el panel
+                            Genera un cobro CoDi® desde el panel
                           </div>
                         }
                         <p class="mt-2 font-mono text-sm font-bold text-zinc-950 tabular-nums">
                           {{ (a.cobro_pendiente?.monto ?? a.monto) | currency: 'MXN' : 'symbol-narrow' : '1.2-2' }} MXN
                         </p>
-                        <p class="text-[11px] text-zinc-600">Escanea con tu app bancaria (CoDi)</p>
+                        <p class="text-[11px] text-zinc-600">Escanea con tu app bancaria (CoDi®)</p>
                       </div>
-                      <p class="text-[11px] font-mono text-zinc-400">
-                        Esperando confirmacion bancaria por SSE...
+                      <p class="text-[11px] text-zinc-400">
+                        Se desbloquea automáticamente al confirmar el pago
                       </p>
                     } @else {
                       <div class="rounded-xl bg-white p-3.5">
                         <img
                           [src]="a.pass_qr_image"
-                          alt="QR de entrada"
+                          alt="Código de entrada"
                           class="mx-auto h-44 w-44 object-contain"
                         />
                         <p class="mt-2 text-xs font-semibold text-zinc-900">
-                          Presenta en el lector de entrada
+                          Muestra en recepción para entrar
                         </p>
                       </div>
                       <div class="flex items-center justify-between text-xs border-t border-white/[0.08] pt-3">
@@ -325,54 +309,54 @@ import { ToastService } from '../../services/toast.service';
             <a
               [routerLink]="['/mi-acceso', demoToken]"
               target="_blank"
-              class="mt-4 text-xs font-mono text-zinc-400 hover:text-white underline underline-offset-4 transition-colors"
+              class="mt-4 text-xs text-zinc-400 hover:text-white underline underline-offset-4 transition-colors"
             >
-              Abrir /mi-acceso/{{ demoToken }} en pantalla completa
+              Abrir credencial móvil en pantalla completa
             </a>
           </div>
         </div>
       </section>
 
-      <!-- Real Production Evidence Block -->
+      <!-- Real Production Summary + Latest Verified Payment -->
       <section class="mx-auto max-w-6xl px-5 sm:px-8 py-14 border-b border-white/[0.08]">
         <div class="max-w-2xl mb-8">
           <h2 class="text-2xl font-bold tracking-tight text-white">
-            Evidencia de liquidacion en produccion
+            Pagos reales sin intermediarios
           </h2>
           <p class="mt-1.5 text-sm text-zinc-400">
-            Integrado directamente contra la API de produccion <span class="font-mono text-zinc-300">api.pey.mx</span> con transferencias reales en pesos mexicanos.
+            Conectado directamente a la red CoDi® de Banxico a través de la API de pey, con liquidación inmediata en pesos mexicanos.
           </p>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border border-white/[0.08] rounded-xl overflow-hidden divide-y sm:divide-y-0 sm:divide-x divide-white/[0.08] bg-[#111114]">
           <div class="p-5">
-            <span class="block text-xs text-zinc-500">Metodo de liquidacion</span>
-            <span class="mt-1.5 block text-sm font-semibold text-white">CoDi cuenta a cuenta</span>
-            <span class="mt-1 block text-xs text-zinc-500">Acreditacion inmediata Banxico</span>
+            <span class="block text-xs text-zinc-500">Método de pago</span>
+            <span class="mt-1.5 block text-sm font-semibold text-white">CoDi® cuenta a cuenta</span>
+            <span class="mt-1 block text-xs text-zinc-500">Directo a tu cuenta bancaria</span>
           </div>
           <div class="p-5">
-            <span class="block text-xs text-zinc-500">Comision cobrada</span>
+            <span class="block text-xs text-zinc-500">Comisión por transacción</span>
             <span class="mt-1.5 block font-mono text-sm font-semibold text-emerald-400">0.00% ($0.00 MXN)</span>
             <span class="mt-1 block text-xs text-zinc-500">Vs. 3.6% + IVA en tarjetas</span>
           </div>
           <div class="p-5">
-            <span class="block text-xs text-zinc-500">Monto de prueba live</span>
-            <span class="mt-1.5 block font-mono text-sm font-semibold text-white">$1.00 MXN</span>
-            <span class="mt-1 block text-xs text-zinc-500">Cliente demo Sofia Ramirez</span>
+            <span class="block text-xs text-zinc-500">Confirmación</span>
+            <span class="mt-1.5 block text-sm font-semibold text-white">Firma criptográfica</span>
+            <span class="mt-1 block text-xs text-zinc-500">Validación Standard Webhooks</span>
           </div>
           <div class="p-5">
-            <span class="block text-xs text-zinc-500">Seguridad de webhook</span>
-            <span class="mt-1.5 block font-mono text-sm font-semibold text-white">HMAC-SHA256</span>
-            <span class="mt-1 block text-xs text-zinc-500">Rechazo HTTP 401 a firmas invalidas</span>
+            <span class="block text-xs text-zinc-500">Experiencia del miembro</span>
+            <span class="mt-1.5 block text-sm font-semibold text-white">Sin apps ni contraseñas</span>
+            <span class="mt-1 block text-xs text-zinc-500">Acceso directo con enlace único</span>
           </div>
         </div>
 
         @if (latestVerifiedPayment(); as ev) {
           <div class="mt-4 rounded-xl border border-emerald-500/25 bg-emerald-500/[0.06] px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div class="space-y-0.5">
-              <div class="flex items-center gap-2 text-xs font-mono text-emerald-400">
+              <div class="flex items-center gap-2 text-xs text-emerald-400 font-medium">
                 <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
-                <span>Ultimo pago conciliado en vivo · {{ ev.created_at | date: 'dd MMM yyyy HH:mm:ss' }}</span>
+                <span>Último pago verificado · {{ ev.created_at | date: 'dd MMM yyyy HH:mm:ss' }}</span>
               </div>
               <p class="text-sm font-semibold text-white">
                 {{ ev.cliente_nombre }} ·
@@ -382,7 +366,7 @@ import { ToastService } from '../../services/toast.service';
               </p>
             </div>
             <div class="text-left sm:text-right font-mono text-xs">
-              <span class="block text-zinc-400">Folio de rastreo</span>
+              <span class="block text-zinc-400 font-sans">Folio de rastreo Banxico</span>
               <span class="text-emerald-300 font-semibold break-all">{{ ev.folio_rastreo || 'Verificado' }}</span>
             </div>
           </div>
@@ -392,36 +376,36 @@ import { ToastService } from '../../services/toast.service';
       <!-- 4-Step Sequence -->
       <section class="mx-auto max-w-6xl px-5 sm:px-8 py-14">
         <h2 class="text-2xl font-bold tracking-tight text-white mb-8">
-          Como opera el ciclo cerrado
+          Cómo opera Kobra
         </h2>
 
         <ol class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           <li class="border-t border-white/15 pt-4 space-y-2">
             <span class="font-mono text-xs text-emerald-400">01</span>
-            <h3 class="text-base font-semibold text-white">Deteccion de corte</h3>
+            <h3 class="text-base font-semibold text-white">Detección de corte</h3>
             <p class="text-sm text-zinc-400 leading-relaxed">
-              Si la fecha de corte vence sin pago conciliado, el estatus pasa a Vencido y el pase movil se bloquea.
+              Si la fecha de corte vence sin pago registrado, la membresía cambia a vencida y el pase se pausa.
             </p>
           </li>
           <li class="border-t border-white/15 pt-4 space-y-2">
             <span class="font-mono text-xs text-emerald-400">02</span>
-            <h3 class="text-base font-semibold text-white">Orden CoDi en un clic</h3>
+            <h3 class="text-base font-semibold text-white">Cobro CoDi® en un clic</h3>
             <p class="text-sm text-zinc-400 leading-relaxed">
-              El backend solicita un codigo QR oficial en api.pey.mx/codi/qr y lo proyecta en el celular del cliente.
+              Desde el panel se emite un código QR oficial de Banxico que aparece al instante en el pase del cliente.
             </p>
           </li>
           <li class="border-t border-white/15 pt-4 space-y-2">
             <span class="font-mono text-xs text-emerald-400">03</span>
-            <h3 class="text-base font-semibold text-white">Verificacion de webhook</h3>
+            <h3 class="text-base font-semibold text-white">Conciliación verificada</h3>
             <p class="text-sm text-zinc-400 leading-relaxed">
-              Al pagar desde la app bancaria, FastAPI valida el cuerpo crudo con Standard Webhooks e idempotencia.
+              Cuando el miembro paga desde su banco, Kobra valida la firma criptográfica del webhook y guarda el folio.
             </p>
           </li>
           <li class="border-t border-white/15 pt-4 space-y-2">
             <span class="font-mono text-xs text-emerald-400">04</span>
-            <h3 class="text-base font-semibold text-white">Desbloqueo por SSE</h3>
+            <h3 class="text-base font-semibold text-white">Reactivación inmediata</h3>
             <p class="text-sm text-zinc-400 leading-relaxed">
-              Se suman 30 dias a la vigencia y el pase digital cambia a verde en menos de un segundo sin recargar.
+              Se suman 30 días de vigencia y el pase digital vuelve a verde al instante sin recargar la pantalla.
             </p>
           </li>
         </ol>
@@ -430,8 +414,8 @@ import { ToastService } from '../../services/toast.service';
       <!-- Footer -->
       <footer class="border-t border-white/[0.08] py-8">
         <div class="mx-auto max-w-6xl px-5 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-zinc-500">
-          <span>Kobra — Equipo Aguascracks, Hackaton Mexico 2026</span>
-          <span class="font-mono">FastAPI · PostgreSQL · Angular · SSE · Standard Webhooks</span>
+          <span>Kobra · Equipo Aguascracks · Hackatón México 2026</span>
+          <span>Cobranza automatizada con CoDi® · 0% comisión</span>
         </div>
       </footer>
     </div>
@@ -448,7 +432,6 @@ export class LandingComponent implements OnInit {
   readonly summary = signal<DashboardSummary | null>(null);
   readonly latestVerifiedPayment = signal<LiveFeedEvent | null>(null);
   readonly busy = signal<boolean>(false);
-  readonly lastSim = signal<SimularWebhookDemoResponse | null>(null);
 
   readonly isBlocked = computed(() => this.acceso()?.estatus === 'Vencido');
 
@@ -491,20 +474,19 @@ export class LandingComponent implements OnInit {
     });
   }
 
-  simularVencimiento(): void {
+  marcarVencida(): void {
     const a = this.acceso();
     if (!a) return;
     this.busy.set(true);
     this.api.simularVencimiento(a.cliente_id).subscribe({
       next: () => {
         this.busy.set(false);
-        this.lastSim.set(null);
         this.loadDemo();
-        this.toast.show('Corte simulado', 'warning', 'El pase digital se bloqueo al instante.');
+        this.toast.show('Membresía vencida', 'warning', 'El acceso quedó pausado hasta recibir el pago.');
       },
       error: () => {
         this.busy.set(false);
-        this.toast.show('Error al simular vencimiento', 'danger');
+        this.toast.show('No se pudo actualizar el estatus', 'danger');
       },
     });
   }
@@ -517,36 +499,12 @@ export class LandingComponent implements OnInit {
       next: () => {
         this.busy.set(false);
         this.loadDemo();
-        this.toast.show('Orden CoDi generada', 'info', 'QR proyectado en el pase movil.');
+        this.toast.show('Código CoDi® generado', 'success', 'Ya está listo para escanear en el pase móvil.');
       },
       error: () => {
         this.busy.set(false);
         this.toast.show('No se pudo generar el cobro', 'danger');
       },
     });
-  }
-
-  simularWebhookPago(): void {
-    const a = this.acceso();
-    if (!a) return;
-    this.busy.set(true);
-    this.api
-      .simularWebhookDemo({
-        cliente_id: a.cliente_id,
-        codi_qr_id: a.cobro_pendiente?.pey_codi_qr_id ?? undefined,
-      })
-      .subscribe({
-        next: (res) => {
-          this.busy.set(false);
-          this.lastSim.set(res);
-          this.loadDemo();
-          this.toast.show('Pago conciliado por webhook', 'success', `Folio ${res.folio_rastreo}`);
-        },
-        error: (err) => {
-          this.busy.set(false);
-          const detail = err?.error?.detail ?? 'No se pudo simular el webhook.';
-          this.toast.show('Simulacion no disponible', 'danger', detail);
-        },
-      });
   }
 }

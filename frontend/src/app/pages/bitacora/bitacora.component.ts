@@ -15,10 +15,9 @@ import { ToastService } from '../../services/toast.service';
       <!-- Header -->
       <header class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 class="text-2xl font-bold tracking-tight text-white">Bitácora de cobros y webhooks</h1>
+          <h1 class="text-2xl font-bold tracking-tight text-white">Bitácora de pagos y auditoría</h1>
           <p class="mt-1 text-sm text-zinc-400">
-            Auditoría criptográfica completa de cada petición recibida en
-            <span class="font-mono text-zinc-300">POST /api/webhooks/pey</span>.
+            Registro completo de notificaciones bancarias recibidas, folios de rastreo y verificación criptográfica.
           </p>
         </div>
 
@@ -97,14 +96,14 @@ import { ToastService } from '../../services/toast.service';
                           class="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-xs font-medium text-emerald-300"
                         >
                           <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
-                          Valida
+                          Válida
                         </span>
                       } @else {
                         <span
                           class="inline-flex items-center gap-1.5 rounded-full border border-red-500/30 bg-red-500/10 px-2.5 py-0.5 text-xs font-medium text-red-300"
                         >
                           <span class="h-1.5 w-1.5 rounded-full bg-red-400"></span>
-                          Invalida
+                          Inválida
                         </span>
                       }
                     </td>

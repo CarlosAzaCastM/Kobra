@@ -16,9 +16,9 @@ import { ToastService } from '../../services/toast.service';
       <!-- Header -->
       <header class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 class="text-2xl font-bold tracking-tight text-white">Dashboard en vivo</h1>
+          <h1 class="text-2xl font-bold tracking-tight text-white">Resumen general</h1>
           <p class="mt-1 text-sm text-zinc-400">
-            Conciliación de membresías y reactivación de accesos en tiempo real.
+            Control de membresías, cobranza CoDi® y estado de accesos de tu negocio.
           </p>
         </div>
 
@@ -26,25 +26,25 @@ import { ToastService } from '../../services/toast.service';
           @if (summary(); as s) {
             @if (!s.pey_configurado) {
               <span
-                class="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-xs font-medium text-amber-300"
+                class="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-xs font-medium text-amber-300 whitespace-nowrap"
               >
                 <span class="h-1.5 w-1.5 rounded-full bg-amber-400"></span>
-                Modo pruebas (PEY_API_KEY pendiente)
+                Entorno de pruebas
               </span>
             } @else {
               <span
-                class="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-xs font-medium text-emerald-300"
+                class="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-xs font-medium text-emerald-300 whitespace-nowrap"
               >
                 <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
-                CoDi Producción activo
+                Cobros CoDi® activos
               </span>
             }
           }
           <a
             routerLink="/clientes"
-            class="inline-flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.04] px-3.5 py-1.5 text-xs font-medium text-zinc-200 hover:bg-white/[0.08] transition-colors"
+            class="inline-flex items-center gap-2 rounded-lg bg-white text-zinc-950 px-3.5 py-1.5 text-xs font-semibold hover:bg-zinc-200 transition-colors"
           >
-            Gestionar clientes
+            Ver clientes
           </a>
         </div>
       </header>
@@ -132,22 +132,18 @@ import { ToastService } from '../../services/toast.service';
         }
       }
 
-      <!-- Live Settlement Feed -->
+      <!-- Recent Payments Feed -->
       <section class="kobra-card rounded-xl overflow-hidden">
         <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-b border-white/[0.08] px-5 py-4">
           <div class="flex items-center gap-2.5">
-            <span
-              class="h-2 w-2 rounded-full"
-              [class]="realtime.connected() ? 'bg-emerald-400 animate-pulse' : 'bg-amber-400'"
-            ></span>
-            <h2 class="text-sm font-semibold text-white">Feed de conciliación en tiempo real</h2>
+            <h2 class="text-sm font-semibold text-white">Pagos recibidos</h2>
+            <span class="rounded-full bg-white/[0.05] px-2 py-0.5 text-[11px] font-medium text-zinc-400">
+              Actualización automática
+            </span>
           </div>
-          <div class="flex items-center gap-3 text-xs text-zinc-500 font-mono">
-            <span>POST /api/webhooks/pey</span>
-            <a routerLink="/bitacora" class="font-sans text-zinc-300 hover:text-white transition-colors">
-              Ver bitácora completa
-            </a>
-          </div>
+          <a routerLink="/bitacora" class="text-xs font-medium text-zinc-400 hover:text-white transition-colors">
+            Ver auditoría completa →
+          </a>
         </div>
 
         @if (loading()) {
@@ -163,16 +159,17 @@ import { ToastService } from '../../services/toast.service';
             }
           </div>
         } @else if (feed().length === 0) {
-          <div class="px-6 py-14 text-center">
-            <div class="mx-auto flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 bg-white/[0.03] text-zinc-400">
-              <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z" />
-              </svg>
-            </div>
-            <p class="mt-3 text-sm font-medium text-zinc-200">En espera de eventos CoDi</p>
+          <div class="px-6 py-12 text-center">
+            <p class="text-sm font-medium text-zinc-200">Aún no hay pagos acreditados</p>
             <p class="mt-1 text-xs text-zinc-500 max-w-md mx-auto">
-              Genera un cobro en Clientes y realiza el pago para observar la conciliación instantánea con firma verificada aquí.
+              Cuando un miembro liquide su mensualidad con CoDi®, el pago aparecerá aquí con su folio bancario y su acceso se reactivará automáticamente.
             </p>
+            <a
+              routerLink="/clientes"
+              class="mt-4 inline-flex items-center rounded-lg border border-white/10 bg-white/[0.04] px-3.5 py-2 text-xs font-medium text-zinc-200 hover:bg-white/[0.08] transition-colors"
+            >
+              Ir a Clientes para emitir un cobro
+            </a>
           </div>
         } @else {
           <ul class="divide-y divide-white/[0.06]" role="log" aria-live="polite">
@@ -202,8 +199,8 @@ import { ToastService } from '../../services/toast.service';
                         </span>
                       }
                     </div>
-                    <p class="text-xs text-zinc-500 font-mono mt-0.5">
-                      {{ item.tipo }}
+                    <p class="text-xs text-zinc-500 mt-0.5">
+                      {{ item.webhook_verificado ? 'Transferencia CoDi® confirmada' : 'Intento de notificación rechazado' }}
                     </p>
                   </div>
                 </div>
@@ -229,13 +226,13 @@ import { ToastService } from '../../services/toast.service';
                           clip-rule="evenodd"
                         />
                       </svg>
-                      Webhook Verificado
+                      Acreditado
                     </span>
                   } @else {
                     <span
                       class="inline-flex items-center gap-1 rounded-full border border-red-500/30 bg-red-500/10 px-2.5 py-0.5 text-[11px] font-medium text-red-300"
                     >
-                      Firma rechazada
+                      Rechazado
                     </span>
                   }
                 </div>
@@ -245,18 +242,18 @@ import { ToastService } from '../../services/toast.service';
         }
       </section>
 
-      <!-- CRM Activity Timeline -->
+      <!-- Recent Activity -->
       <section class="kobra-card rounded-xl overflow-hidden">
         <div class="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between border-b border-white/[0.08] px-5 py-4">
-          <h2 class="text-sm font-semibold text-white">Timeline de actividad CRM</h2>
-          <span class="text-xs font-mono text-zinc-500">
-            Cortes · Cobros CoDi · Conciliaciones · Accesos
+          <h2 class="text-sm font-semibold text-white">Actividad reciente</h2>
+          <span class="text-xs text-zinc-500">
+            Historial operativo de membresías y cobros
           </span>
         </div>
 
         @if (actividades().length === 0) {
           <div class="px-6 py-10 text-center text-xs text-zinc-500">
-            Sin eventos registrados en el historial CRM todavía.
+            Sin movimientos registrados todavía.
           </div>
         } @else {
           <ul class="divide-y divide-white/[0.06]">
@@ -264,13 +261,13 @@ import { ToastService } from '../../services/toast.service';
               <li class="flex flex-col gap-2 px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between hover:bg-white/[0.02] transition-colors">
                 <div class="flex items-start sm:items-center gap-3 min-w-0">
                   <span class="font-mono text-xs text-zinc-500 tabular-nums shrink-0 mt-0.5 sm:mt-0">
-                    {{ act.created_at | date: 'dd/MM HH:mm:ss' }}
+                    {{ act.created_at | date: 'dd/MM HH:mm' }}
                   </span>
                   <span
-                    class="inline-flex rounded-md border px-2 py-0.5 font-mono text-[11px] font-medium shrink-0"
+                    class="inline-flex rounded-full border px-2.5 py-0.5 text-[11px] font-medium shrink-0"
                     [class]="activityBadgeClass(act.tipo_evento)"
                   >
-                    {{ act.tipo_evento }}
+                    {{ activityLabel(act.tipo_evento) }}
                   </span>
                   <div class="min-w-0">
                     <span class="text-sm font-medium text-zinc-100">{{ act.cliente_nombre }}</span>
@@ -333,6 +330,21 @@ export class DashboardComponent implements OnInit {
       next: (items) => this.actividades.set(items.slice(0, 15)),
       error: () => {},
     });
+  }
+
+  activityLabel(tipo: string): string {
+    switch (tipo) {
+      case 'PAGO_CONFIRMADO':
+        return 'Pago recibido';
+      case 'ACCESO_REACTIVADO':
+        return 'Acceso habilitado';
+      case 'CORTE_SIMULADO':
+        return 'Membresía vencida';
+      case 'COBRO_GENERADO':
+        return 'Cobro emitido';
+      default:
+        return tipo;
+    }
   }
 
   activityBadgeClass(tipo: string): string {
