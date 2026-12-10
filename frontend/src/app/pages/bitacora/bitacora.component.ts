@@ -1,5 +1,5 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
-import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { WebhookLog } from '../../models/kobra.models';
 import { KobraApiService } from '../../services/kobra-api.service';
@@ -24,13 +24,52 @@ import { ToastService } from '../../services/toast.service';
         <button
           type="button"
           (click)="loadLogs()"
-          class="self-start sm:self-auto inline-flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.04] px-3.5 py-2 text-xs font-medium text-zinc-200 hover:bg-white/[0.08] transition-colors"
+          class="self-start sm:self-auto inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2 text-xs font-medium text-zinc-200 hover:bg-white/[0.08] transition-colors"
         >
           Actualizar registros
         </button>
       </header>
 
-      <!-- Audit Table -->
+      <!-- Audit Summary Strip -->
+      <section class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div class="kobra-card rounded-xl p-4 flex items-center justify-between">
+          <div>
+            <span class="block text-xs text-zinc-400">Firmas válidas (HTTP 200)</span>
+            <span class="mt-1 block font-mono text-2xl font-semibold text-emerald-400 tabular-nums">
+              {{ verifiedCount() }}
+            </span>
+          </div>
+          <span class="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-medium text-emerald-300">
+            Verificado
+          </span>
+        </div>
+
+        <div class="kobra-card rounded-xl p-4 flex items-center justify-between">
+          <div>
+            <span class="block text-xs text-zinc-400">Intentos rechazados (HTTP 401)</span>
+            <span class="mt-1 block font-mono text-2xl font-semibold text-zinc-200 tabular-nums">
+              {{ rejectedCount() }}
+            </span>
+          </div>
+          <span class="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[11px] font-medium text-zinc-400">
+            Protección activa
+          </span>
+        </div>
+
+        <div class="kobra-card rounded-xl p-4 flex items-center justify-between">
+          <div class="min-w-0">
+            <span class="block text-xs text-zinc-400">Último folio Banxico</span>
+            <span class="mt-1 block font-mono text-sm font-semibold text-white truncate tabular-nums">
+              {{ latestFolio() || 'En espera' }}
+            </span>
+          </div>
+          <span class="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[11px] font-medium text-zinc-400 shrink-0">
+            CoDi®
+          </span>
+        </div>
+      </section>
+
+      <!-- Responsive Audit Table / Mobile Cards -->
       <section class="kobra-card rounded-xl overflow-hidden">
         @if (loading()) {
           <div class="p-5 space-y-3">
@@ -45,21 +84,74 @@ import { ToastService } from '../../services/toast.service';
           <div class="px-6 py-14 text-center">
             <p class="text-sm font-medium text-zinc-200">Sin eventos registrados todavía</p>
             <p class="mt-1 text-xs text-zinc-500 max-w-md mx-auto">
-              Cada webhook entrante —tanto pagos válidos con firma Standard Webhooks como intentos rechazados (HTTP 401)— queda auditado aquí automáticamente.
+              Cada notificación entrante —tanto pagos válidos con firma Standard Webhooks como intentos rechazados (HTTP 401)— queda auditada aquí automáticamente.
             </p>
           </div>
         } @else {
-          <div class="overflow-x-auto">
+          <!-- Mobile & Tablet Cards (< 1024px) -->
+          <div class="lg:hidden divide-y divide-white/[0.08]">
+            @for (log of logs(); track log.id) {
+              <article class="p-4 space-y-3">
+                <div class="flex items-start justify-between gap-3">
+                  <div class="min-w-0">
+                    <p class="text-sm font-semibold text-white truncate">
+                      {{ log.cliente_nombre || 'Sin cliente asociado' }}
+                    </p>
+                    <p class="font-mono text-[11px] text-zinc-500 mt-0.5">
+                      {{ log.created_at | date: 'dd/MM/yyyy HH:mm:ss' }}
+                    </p>
+                  </div>
+                  @if (log.firma_valida) {
+                    <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-xs font-medium text-emerald-300 shrink-0">
+                      Válida · {{ log.http_status }}
+                    </span>
+                  } @else {
+                    <span class="inline-flex items-center gap-1.5 rounded-full border border-red-500/30 bg-red-500/10 px-2.5 py-0.5 text-xs font-medium text-red-300 shrink-0">
+                      Inválida · {{ log.http_status }}
+                    </span>
+                  }
+                </div>
+
+                <div class="flex items-center justify-between rounded-lg bg-[#09090B] border border-white/[0.06] px-3 py-2 text-xs">
+                  <div>
+                    <span class="block text-[11px] text-zinc-500">Folio de rastreo</span>
+                    <span class="font-mono text-zinc-200 tabular-nums">{{ log.folio_rastreo || '—' }}</span>
+                  </div>
+                  <div class="text-right">
+                    <span class="block text-[11px] text-zinc-500">Monto</span>
+                    <span class="font-mono font-semibold text-emerald-400 tabular-nums">
+                      @if (log.monto !== null && log.monto !== undefined) {
+                        {{ log.monto | currency: 'MXN' : 'symbol-narrow' : '1.2-2' }}
+                      } @else {
+                        —
+                      }
+                    </span>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  (click)="openDrawer(log)"
+                  class="w-full rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 text-xs font-medium text-zinc-200 hover:bg-white/[0.08] transition-colors"
+                >
+                  Inspeccionar encabezados y JSON
+                </button>
+              </article>
+            }
+          </div>
+
+          <!-- Desktop Table (1024px+) -->
+          <div class="hidden lg:block overflow-x-auto">
             <table class="w-full text-left border-collapse">
               <thead>
                 <tr class="border-b border-white/[0.08] text-xs font-medium text-zinc-400 bg-white/[0.015]">
                   <th class="px-5 py-3.5">Fecha / Hora</th>
                   <th class="px-4 py-3.5">Cliente</th>
                   <th class="px-4 py-3.5 text-right">Monto (MXN)</th>
-                  <th class="px-4 py-3.5">Folio de rastreo CoDi</th>
+                  <th class="px-4 py-3.5">Folio de rastreo CoDi®</th>
                   <th class="px-4 py-3.5">Firma criptográfica</th>
                   <th class="px-4 py-3.5">HTTP</th>
-                  <th class="px-5 py-3.5 text-right">Payload</th>
+                  <th class="px-5 py-3.5 text-right">Detalle</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-white/[0.06] text-sm">
@@ -147,7 +239,7 @@ import { ToastService } from '../../services/toast.service';
         >
           <div class="flex items-center justify-between border-b border-white/[0.08] px-6 py-4">
             <div>
-              <h2 class="text-base font-semibold text-white">Inspección de webhook #{{ log.id }}</h2>
+              <h2 class="text-base font-semibold text-white">Inspección de evento #{{ log.id }}</h2>
               <p class="text-xs font-mono text-zinc-400 mt-0.5">
                 {{ log.created_at | date: 'dd/MM/yyyy HH:mm:ss' }} · HTTP {{ log.http_status }}
               </p>
@@ -159,9 +251,7 @@ import { ToastService } from '../../services/toast.service';
               aria-label="Cerrar panel"
             >
               <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
-                <path
-                  d="M6.28 5.22a.75.75 0 0 0-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 1 0 1.06 1.06L10 11.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L11.06 10l3.72-3.72a.75.75 0 0 0-1.06-1.06L10 8.94 6.28 5.22Z"
-                />
+                <path d="M6.28 5.22a.75.75 0 0 0-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 1 0 1.06 1.06L10 11.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L11.06 10l3.72-3.72a.75.75 0 0 0-1.06-1.06L10 8.94 6.28 5.22Z" />
               </svg>
             </button>
           </div>
@@ -219,6 +309,12 @@ export class BitacoraComponent implements OnInit {
   readonly loading = signal<boolean>(true);
   readonly logs = signal<WebhookLog[]>([]);
   readonly selectedLog = signal<WebhookLog | null>(null);
+
+  readonly verifiedCount = computed(() => this.logs().filter((l) => l.firma_valida && l.http_status === 200).length);
+  readonly rejectedCount = computed(() => this.logs().filter((l) => !l.firma_valida).length);
+  readonly latestFolio = computed(
+    () => this.logs().find((l) => l.firma_valida && l.folio_rastreo)?.folio_rastreo ?? null
+  );
 
   ngOnInit(): void {
     this.loadLogs();

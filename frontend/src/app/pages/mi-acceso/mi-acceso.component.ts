@@ -14,7 +14,7 @@ import { ToastService } from '../../services/toast.service';
   imports: [CurrencyPipe, DatePipe, KobraLogoComponent],
   template: `
     <div
-      class="min-h-screen w-full transition-colors duration-700 ease-out flex flex-col items-center justify-between px-4 py-5 sm:py-8"
+      class="min-h-[100dvh] w-full transition-colors duration-700 ease-out flex flex-col items-center justify-between px-4 py-5 sm:py-8"
       [class]="loading() || notFound() ? 'bg-[#09090B]' : isBlocked() ? 'bg-[#7F1D1D]' : 'bg-[#064E3B]'"
     >
       <!-- Top Brand Bar -->

@@ -1,6 +1,7 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { KobraLogoComponent } from '../../components/kobra-logo.component';
 import { AccesoCliente, Cobro, DashboardSummary, LiveFeedEvent } from '../../models/kobra.models';
@@ -11,38 +12,38 @@ import { ToastService } from '../../services/toast.service';
 @Component({
   selector: 'kbr-landing',
   standalone: true,
-  imports: [CurrencyPipe, DatePipe, RouterLink, KobraLogoComponent],
+  imports: [CurrencyPipe, DatePipe, FormsModule, RouterLink, KobraLogoComponent],
   template: `
-    <div class="min-h-screen bg-[#0A0A0C] text-zinc-100">
+    <div class="min-h-[100dvh] bg-[#09090B] text-zinc-100 selection:bg-emerald-500/30">
       <!-- Navigation -->
-      <header class="border-b border-white/[0.08] bg-[#0A0A0C]/90 backdrop-blur sticky top-0 z-30">
-        <div class="mx-auto max-w-6xl px-5 sm:px-8 h-16 flex items-center justify-between gap-4">
-          <a routerLink="/" class="flex items-center">
+      <header class="border-b border-white/[0.08] bg-[#09090B]/90 backdrop-blur-md sticky top-0 z-30">
+        <div class="mx-auto max-w-6xl px-4 sm:px-8 h-16 flex items-center justify-between gap-3">
+          <a routerLink="/" class="flex items-center shrink-0">
             <kbr-logo variant="horizontal" size="md" />
           </a>
 
-          <nav class="flex items-center gap-1 sm:gap-2 text-sm">
+          <nav class="flex items-center gap-1 sm:gap-2 text-xs sm:text-sm">
             <a
               routerLink="/dashboard"
-              class="px-3 py-1.5 rounded-md text-zinc-300 hover:text-white hover:bg-white/[0.05] transition-colors"
+              class="px-2.5 sm:px-3 py-1.5 rounded-lg text-zinc-300 hover:text-white hover:bg-white/[0.05] transition-colors"
             >
               Resumen
             </a>
             <a
               routerLink="/clientes"
-              class="px-3 py-1.5 rounded-md text-zinc-300 hover:text-white hover:bg-white/[0.05] transition-colors"
+              class="hidden sm:inline-flex px-3 py-1.5 rounded-lg text-zinc-300 hover:text-white hover:bg-white/[0.05] transition-colors"
             >
               Clientes
             </a>
             <a
               routerLink="/bitacora"
-              class="hidden sm:inline-flex px-3 py-1.5 rounded-md text-zinc-300 hover:text-white hover:bg-white/[0.05] transition-colors"
+              class="hidden md:inline-flex px-3 py-1.5 rounded-lg text-zinc-300 hover:text-white hover:bg-white/[0.05] transition-colors"
             >
               Bitácora
             </a>
             <a
               [routerLink]="['/mi-acceso', demoToken]"
-              class="ml-1 px-3.5 py-1.5 rounded-md bg-white text-zinc-950 font-semibold text-xs sm:text-sm hover:bg-zinc-200 transition-colors"
+              class="ml-0.5 sm:ml-1 px-3 sm:px-3.5 py-1.5 rounded-lg bg-white text-zinc-950 font-semibold text-xs sm:text-sm hover:bg-zinc-200 transition-colors whitespace-nowrap"
             >
               Ver pase móvil
             </a>
@@ -51,62 +52,71 @@ import { ToastService } from '../../services/toast.service';
       </header>
 
       <!-- Hero -->
-      <section class="mx-auto max-w-6xl px-5 sm:px-8 pt-14 pb-12 border-b border-white/[0.08]">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-end">
-          <div class="lg:col-span-8 space-y-5">
-            <h1 class="text-4xl sm:text-5xl lg:text-[3.25rem] font-extrabold tracking-tight text-white leading-[1.06]">
-              Cobra mensualidades con CoDi® y habilita accesos al instante.
-            </h1>
-            <p class="text-base sm:text-lg text-zinc-400 max-w-2xl leading-relaxed">
-              Kobra conecta las fechas de corte de tu gimnasio, academia o coworking directamente con la credencial digital de cada miembro. Sin capturas por WhatsApp ni comisiones por tarjeta.
-            </p>
-            <div class="flex flex-wrap items-center gap-3 pt-1">
-              <a
-                routerLink="/dashboard"
-                class="px-5 py-2.5 rounded-lg bg-emerald-500 text-zinc-950 font-semibold text-sm hover:bg-emerald-400 transition-colors"
-              >
-                Abrir panel de control
-              </a>
-              <a
-                href="#flujo"
-                class="px-5 py-2.5 rounded-lg border border-white/15 text-zinc-200 font-medium text-sm hover:bg-white/[0.06] transition-colors"
-              >
-                Probar cobro real de $1.00
-              </a>
+      <section class="relative overflow-hidden border-b border-white/[0.08]">
+        <div
+          class="pointer-events-none absolute -top-28 left-1/2 -translate-x-1/2 h-72 w-[42rem] rounded-full bg-emerald-500/[0.07] blur-3xl"
+        ></div>
+        <div class="relative mx-auto max-w-6xl px-4 sm:px-8 pt-12 pb-12 sm:pt-16 sm:pb-14">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-end">
+            <div class="lg:col-span-8 space-y-5">
+              <div class="inline-flex items-center gap-2 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-300">
+                <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+                Para gimnasios, academias, coworkings y clubes
+              </div>
+              <h1 class="text-[clamp(2rem,5vw,3.35rem)] font-extrabold tracking-tight text-white leading-[1.06]">
+                Cobra mensualidades con CoDi® y habilita accesos al instante.
+              </h1>
+              <p class="text-sm sm:text-base lg:text-lg text-zinc-400 max-w-2xl leading-relaxed">
+                Kobra conecta la fecha de corte de cada miembro directamente con su credencial móvil. Cuando vence su pago, el acceso se pausa; al liquidar con CoDi® (0% comisión), se reactiva solo en segundos.
+              </p>
+              <div class="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 pt-1">
+                <a
+                  routerLink="/dashboard"
+                  class="text-center px-5 py-3 rounded-xl bg-emerald-500 text-zinc-950 font-semibold text-sm hover:bg-emerald-400 transition-colors"
+                >
+                  Abrir panel de control
+                </a>
+                <a
+                  href="#flujo"
+                  class="text-center px-5 py-3 rounded-xl border border-white/15 text-zinc-200 font-medium text-sm hover:bg-white/[0.06] transition-colors"
+                >
+                  Probar cobro real de $1.00
+                </a>
+              </div>
             </div>
-          </div>
 
-          <div class="lg:col-span-4 border-t lg:border-t-0 lg:border-l border-white/[0.08] pt-6 lg:pt-0 lg:pl-8 space-y-4">
-            <div class="flex items-baseline justify-between border-b border-white/[0.06] pb-3">
-              <span class="text-xs text-zinc-500">Comisión bancaria</span>
-              <span class="font-mono text-lg font-semibold text-emerald-400 tabular-nums">$0.00 MXN</span>
-            </div>
-            <div class="flex items-baseline justify-between border-b border-white/[0.06] pb-3">
-              <span class="text-xs text-zinc-500">Liquidación</span>
-              <span class="text-sm font-medium text-zinc-200">Directo a tu cuenta (CoDi®)</span>
-            </div>
-            <div class="flex items-baseline justify-between">
-              <span class="text-xs text-zinc-500">Activación de acceso</span>
-              <span class="text-sm font-medium text-zinc-200">Automática al pagar</span>
+            <div class="lg:col-span-4 rounded-2xl border border-white/[0.08] bg-[#111114]/90 p-5 space-y-3.5">
+              <div class="flex items-baseline justify-between border-b border-white/[0.06] pb-3">
+                <span class="text-xs text-zinc-400">Comisión bancaria</span>
+                <span class="font-mono text-lg font-semibold text-emerald-400 tabular-nums">$0.00 MXN</span>
+              </div>
+              <div class="flex items-baseline justify-between border-b border-white/[0.06] pb-3">
+                <span class="text-xs text-zinc-400">Liquidación</span>
+                <span class="text-sm font-medium text-zinc-200">Directo a tu cuenta</span>
+              </div>
+              <div class="flex items-baseline justify-between">
+                <span class="text-xs text-zinc-400">Activación de pase</span>
+                <span class="text-sm font-medium text-zinc-200">Automática al pagar</span>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
       <!-- Live Real Payment Flow -->
-      <section id="flujo" class="mx-auto max-w-6xl px-5 sm:px-8 py-14 border-b border-white/[0.08]">
+      <section id="flujo" class="mx-auto max-w-6xl px-4 sm:px-8 py-12 sm:py-16 border-b border-white/[0.08]">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
           <div>
             <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-white">
               Así funciona en tu recepción
             </h2>
             <p class="mt-1.5 text-sm text-zinc-400 max-w-xl">
-              Gestiona la membresía a la izquierda y observa cómo cambia la credencial digital del miembro a la derecha al instante.
+              Controla el estado de la membresía a la izquierda y mira cómo reacciona la credencial del miembro a la derecha sin recargar.
             </p>
           </div>
           @if (summary(); as s) {
             <span
-              class="self-start sm:self-auto inline-flex items-center gap-2 rounded-md border px-3 py-1.5 text-xs font-medium whitespace-nowrap shrink-0"
+              class="self-start sm:self-auto inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 text-xs font-medium whitespace-nowrap shrink-0"
               [class]="
                 s.pey_configurado
                   ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
@@ -125,23 +135,23 @@ import { ToastService } from '../../services/toast.service';
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           <!-- Left: Reception Console -->
           <div class="lg:col-span-7 rounded-2xl border border-white/[0.09] bg-[#111114] overflow-hidden">
-            <div class="px-6 py-4 border-b border-white/[0.08] flex items-center justify-between">
+            <div class="px-5 sm:px-6 py-4 border-b border-white/[0.08] flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h3 class="text-sm font-semibold text-white">Vista de recepción</h3>
-                <p class="text-xs text-zinc-500 mt-0.5">Cuenta de prueba real configurada a $1.00 MXN</p>
+                <p class="text-xs text-zinc-500 mt-0.5">Miembro de prueba real por $1.00 MXN</p>
               </div>
               <a
                 routerLink="/clientes"
-                class="text-xs font-medium text-zinc-400 hover:text-white transition-colors"
+                class="text-xs font-medium text-emerald-400 hover:text-emerald-300 transition-colors"
               >
                 Ver todos los clientes →
               </a>
             </div>
 
             @if (acceso(); as a) {
-              <div class="p-6 space-y-6">
+              <div class="p-5 sm:p-6 space-y-6">
                 <!-- Member Header -->
-                <div class="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-white/[0.06]">
+                <div class="flex flex-wrap items-center justify-between gap-3 pb-5 border-b border-white/[0.06]">
                   <div>
                     <p class="text-lg font-bold text-white">{{ a.nombre }}</p>
                     <p class="text-xs text-zinc-400 mt-0.5">{{ a.plan_servicio }}</p>
@@ -163,16 +173,16 @@ import { ToastService } from '../../services/toast.service';
                 </div>
 
                 <!-- Key Fields -->
-                <div class="grid grid-cols-3 gap-4">
+                <div class="grid grid-cols-3 gap-3 sm:gap-4">
                   <div>
                     <span class="block text-xs text-zinc-500">Mensualidad</span>
-                    <span class="mt-1 block font-mono text-base font-semibold text-white tabular-nums">
+                    <span class="mt-1 block font-mono text-sm sm:text-base font-semibold text-white tabular-nums">
                       {{ a.monto | currency: 'MXN' : 'symbol-narrow' : '1.2-2' }}
                     </span>
                   </div>
                   <div>
                     <span class="block text-xs text-zinc-500">Fecha de corte</span>
-                    <span class="mt-1 block font-mono text-base font-semibold text-zinc-200 tabular-nums">
+                    <span class="mt-1 block font-mono text-sm sm:text-base font-semibold text-zinc-200 tabular-nums">
                       {{ a.fecha_corte | date: 'dd MMM yyyy' : 'UTC' }}
                     </span>
                   </div>
@@ -188,25 +198,25 @@ import { ToastService } from '../../services/toast.service';
                 </div>
 
                 <!-- Real Actions -->
-                <div class="space-y-2.5 pt-2">
+                <div class="space-y-2.5 pt-1">
                   <button
                     type="button"
                     [disabled]="busy()"
                     (click)="marcarVencida()"
-                    class="w-full flex items-center justify-between rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-left text-sm font-medium text-red-200 hover:bg-red-500/20 disabled:opacity-50 transition-colors"
+                    class="w-full flex items-center justify-between gap-2 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-left text-sm font-medium text-red-200 hover:bg-red-500/20 disabled:opacity-50 transition-colors"
                   >
                     <span>1. Marcar membresía vencida</span>
-                    <span class="text-xs text-red-300">Pausa el acceso</span>
+                    <span class="text-xs text-red-300 shrink-0">Pausa el acceso</span>
                   </button>
 
                   <button
                     type="button"
                     [disabled]="busy()"
                     (click)="generarCobro()"
-                    class="w-full flex items-center justify-between rounded-lg bg-emerald-500 px-4 py-3 text-left text-sm font-semibold text-zinc-950 hover:bg-emerald-400 disabled:opacity-50 transition-colors"
+                    class="w-full flex items-center justify-between gap-2 rounded-xl bg-emerald-500 px-4 py-3 text-left text-sm font-semibold text-zinc-950 hover:bg-emerald-400 disabled:opacity-50 transition-colors"
                   >
                     <span>2. Generar código QR CoDi®</span>
-                    <span class="text-xs text-emerald-950 font-medium">Cobro real de $1.00</span>
+                    <span class="text-xs text-emerald-950 font-medium shrink-0">Cobro real $1.00</span>
                   </button>
                 </div>
 
@@ -214,7 +224,7 @@ import { ToastService } from '../../services/toast.service';
                 <div class="rounded-xl border border-white/[0.08] bg-[#0B0B0E] p-4 space-y-1.5">
                   <p class="text-xs font-semibold text-white">3. Escanea el código desde tu app bancaria</p>
                   <p class="text-xs text-zinc-400 leading-relaxed">
-                    Abre la sección <strong class="text-zinc-200 font-medium">CoDi®</strong> en tu banco mexicano (BBVA, Banorte, Santander, Citibanamex, HSBC, etc.) y escanea el QR de la derecha. Al confirmar la transferencia de $1.00 MXN, el pase cambia a verde automáticamente y se registra el folio en <a routerLink="/bitacora" class="text-emerald-400 hover:underline">Bitácora</a>.
+                    Abre <strong class="text-zinc-200 font-medium">CoDi®</strong> en tu banco mexicano (BBVA, Banorte, Santander, Citibanamex, HSBC, etc.) y escanea el QR de la derecha. Al confirmar la transferencia de $1.00 MXN, el pase cambia solo a verde y el folio queda en <a routerLink="/bitacora" class="text-emerald-400 hover:underline">Bitácora</a>.
                   </p>
                 </div>
               </div>
@@ -271,8 +281,8 @@ import { ToastService } from '../../services/toast.service';
                             class="mx-auto h-44 w-44 object-contain"
                           />
                         } @else {
-                          <div class="h-44 flex items-center justify-center text-xs text-zinc-500">
-                            Genera un cobro CoDi® desde el panel
+                          <div class="h-44 flex items-center justify-center text-xs text-zinc-500 px-3">
+                            Haz clic en "Generar código QR CoDi®"
                           </div>
                         }
                         <p class="mt-2 font-mono text-sm font-bold text-zinc-950 tabular-nums">
@@ -309,7 +319,7 @@ import { ToastService } from '../../services/toast.service';
             <a
               [routerLink]="['/mi-acceso', demoToken]"
               target="_blank"
-              class="mt-4 text-xs text-zinc-400 hover:text-white underline underline-offset-4 transition-colors"
+              class="mt-4 inline-flex items-center gap-1.5 text-xs font-medium text-zinc-300 hover:text-white underline underline-offset-4 transition-colors"
             >
               Abrir credencial móvil en pantalla completa
             </a>
@@ -317,8 +327,90 @@ import { ToastService } from '../../services/toast.service';
         </div>
       </section>
 
+      <!-- Interactive ROI Savings Calculator for Business Owners -->
+      <section class="mx-auto max-w-6xl px-4 sm:px-8 py-12 sm:py-16 border-b border-white/[0.08]">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-5 space-y-3">
+            <span class="text-xs font-semibold uppercase tracking-wider text-emerald-400">
+              Impacto financiero para tu negocio
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-white">
+              Calcula cuánto dejas de perder en comisiones
+            </h2>
+            <p class="text-sm text-zinc-400 leading-relaxed">
+              Las pasarelas con tarjeta cobran en promedio <strong class="text-zinc-200 font-medium">3.6% + IVA (4.176%)</strong> por cada mensualidad. Con Kobra + CoDi® conservas el 100% de tus ingresos.
+            </p>
+          </div>
+
+          <div class="lg:col-span-7 rounded-2xl border border-white/[0.09] bg-[#111114] p-5 sm:p-6 space-y-6">
+            <!-- Sliders -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <div class="space-y-2">
+                <div class="flex items-center justify-between text-xs">
+                  <label for="calc-members" class="text-zinc-400">Miembros activos</label>
+                  <span class="font-mono text-sm font-semibold text-white tabular-nums">{{ calcMembers() }}</span>
+                </div>
+                <input
+                  id="calc-members"
+                  type="range"
+                  min="20"
+                  max="1000"
+                  step="10"
+                  [ngModel]="calcMembers()"
+                  (ngModelChange)="calcMembers.set(+$event)"
+                  class="w-full accent-emerald-500 cursor-pointer"
+                />
+              </div>
+
+              <div class="space-y-2">
+                <div class="flex items-center justify-between text-xs">
+                  <label for="calc-price" class="text-zinc-400">Mensualidad promedio</label>
+                  <span class="font-mono text-sm font-semibold text-white tabular-nums">
+                    {{ calcFee() | currency: 'MXN' : 'symbol-narrow' : '1.0-0' }}
+                  </span>
+                </div>
+                <input
+                  id="calc-price"
+                  type="range"
+                  min="300"
+                  max="4000"
+                  step="50"
+                  [ngModel]="calcFee()"
+                  (ngModelChange)="calcFee.set(+$event)"
+                  class="w-full accent-emerald-500 cursor-pointer"
+                />
+              </div>
+            </div>
+
+            <!-- Results -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-white/[0.08]">
+              <div class="rounded-xl bg-[#09090B] border border-white/[0.06] p-4">
+                <span class="block text-[11px] text-zinc-500">Cobranza mensual</span>
+                <span class="mt-1 block font-mono text-lg font-semibold text-white tabular-nums">
+                  {{ monthlyVolume() | currency: 'MXN' : 'symbol-narrow' : '1.0-0' }}
+                </span>
+              </div>
+
+              <div class="rounded-xl bg-[#09090B] border border-white/[0.06] p-4">
+                <span class="block text-[11px] text-zinc-500">Ahorro al mes</span>
+                <span class="mt-1 block font-mono text-lg font-semibold text-emerald-400 tabular-nums">
+                  +{{ monthlySavings() | currency: 'MXN' : 'symbol-narrow' : '1.0-0' }}
+                </span>
+              </div>
+
+              <div class="rounded-xl bg-emerald-500/10 border border-emerald-500/30 p-4">
+                <span class="block text-[11px] text-emerald-300 font-medium">Ahorro al año (0% CoDi®)</span>
+                <span class="mt-1 block font-mono text-xl font-bold text-emerald-300 tabular-nums">
+                  +{{ annualSavings() | currency: 'MXN' : 'symbol-narrow' : '1.0-0' }}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <!-- Real Production Summary + Latest Verified Payment -->
-      <section class="mx-auto max-w-6xl px-5 sm:px-8 py-14 border-b border-white/[0.08]">
+      <section class="mx-auto max-w-6xl px-4 sm:px-8 py-12 sm:py-16 border-b border-white/[0.08]">
         <div class="max-w-2xl mb-8">
           <h2 class="text-2xl font-bold tracking-tight text-white">
             Pagos reales sin intermediarios
@@ -374,7 +466,7 @@ import { ToastService } from '../../services/toast.service';
       </section>
 
       <!-- 4-Step Sequence -->
-      <section class="mx-auto max-w-6xl px-5 sm:px-8 py-14">
+      <section class="mx-auto max-w-6xl px-4 sm:px-8 py-12 sm:py-16">
         <h2 class="text-2xl font-bold tracking-tight text-white mb-8">
           Cómo opera Kobra
         </h2>
@@ -391,7 +483,7 @@ import { ToastService } from '../../services/toast.service';
             <span class="font-mono text-xs text-emerald-400">02</span>
             <h3 class="text-base font-semibold text-white">Cobro CoDi® en un clic</h3>
             <p class="text-sm text-zinc-400 leading-relaxed">
-              Desde el panel se emite un código QR oficial de Banxico que aparece al instante en el pase del cliente.
+              Desde el panel se emite un código QR oficial de Banxico y se comparte por WhatsApp o directo en el pase.
             </p>
           </li>
           <li class="border-t border-white/15 pt-4 space-y-2">
@@ -413,7 +505,7 @@ import { ToastService } from '../../services/toast.service';
 
       <!-- Footer -->
       <footer class="border-t border-white/[0.08] py-8">
-        <div class="mx-auto max-w-6xl px-5 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-zinc-500">
+        <div class="mx-auto max-w-6xl px-4 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-zinc-500 text-center sm:text-left">
           <span>Kobra · Equipo Aguascracks · Hackatón México 2026</span>
           <span>Cobranza automatizada con CoDi® · 0% comisión</span>
         </div>
@@ -432,6 +524,13 @@ export class LandingComponent implements OnInit {
   readonly summary = signal<DashboardSummary | null>(null);
   readonly latestVerifiedPayment = signal<LiveFeedEvent | null>(null);
   readonly busy = signal<boolean>(false);
+
+  // Interactive ROI calculator signals
+  readonly calcMembers = signal<number>(150);
+  readonly calcFee = signal<number>(1000);
+  readonly monthlyVolume = computed(() => this.calcMembers() * this.calcFee());
+  readonly monthlySavings = computed(() => Math.round(this.monthlyVolume() * 0.04176));
+  readonly annualSavings = computed(() => this.monthlySavings() * 12);
 
   readonly isBlocked = computed(() => this.acceso()?.estatus === 'Vencido');
 

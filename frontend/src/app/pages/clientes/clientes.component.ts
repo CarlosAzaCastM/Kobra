@@ -18,11 +18,23 @@ import { ToastService } from '../../services/toast.service';
         <div>
           <h1 class="text-2xl font-bold tracking-tight text-white">Clientes y membresías</h1>
           <p class="mt-1 text-sm text-zinc-400">
-            Administra fechas de corte, controla el acceso digital y emite códigos de cobro CoDi®.
+            Administra fechas de corte, envía pases por WhatsApp y emite cobros CoDi® sin comisión.
           </p>
         </div>
-        <div class="text-xs font-mono text-zinc-500 tabular-nums">
-          {{ filteredClientes().length }} de {{ clientes().length }} miembros
+        <div class="flex items-center justify-between sm:justify-end gap-3">
+          <span class="text-xs font-mono text-zinc-500 tabular-nums">
+            {{ filteredClientes().length }} de {{ clientes().length }} miembros
+          </span>
+          <button
+            type="button"
+            (click)="openNewModal()"
+            class="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 px-3.5 py-2 text-xs font-semibold text-zinc-950 hover:bg-emerald-400 transition-colors"
+          >
+            <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+              <path d="M10.75 4.75a.75.75 0 0 0-1.5 0v4.5h-4.5a.75.75 0 0 0 0 1.5h4.5v4.5a.75.75 0 0 0 1.5 0v-4.5h4.5a.75.75 0 0 0 0-1.5h-4.5v-4.5Z" />
+            </svg>
+            Nuevo cliente
+          </button>
         </div>
       </header>
 
@@ -45,7 +57,7 @@ import { ToastService } from '../../services/toast.service';
             [ngModel]="searchTerm()"
             (ngModelChange)="searchTerm.set($event)"
             placeholder="Buscar cliente o plan..."
-            class="w-full rounded-lg border border-white/[0.1] bg-[#111114] py-2 pl-9 pr-3 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-emerald-500/60 focus:outline-none"
+            class="w-full rounded-xl border border-white/[0.1] bg-[#111114] py-2.5 pl-9 pr-3 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-emerald-500/60 focus:outline-none"
           />
         </div>
 
@@ -67,7 +79,7 @@ import { ToastService } from '../../services/toast.service';
         </div>
       </section>
 
-      <!-- Table -->
+      <!-- Responsive Content: Cards on Mobile/Tablet (< lg), Clean Table on Desktop (lg+) -->
       <section class="kobra-card rounded-xl overflow-hidden">
         @if (loading()) {
           <div class="divide-y divide-white/[0.06] p-4 space-y-3">
@@ -77,7 +89,7 @@ import { ToastService } from '../../services/toast.service';
                   <div class="h-4 w-44 rounded bg-white/10"></div>
                   <div class="h-3 w-32 rounded bg-white/[0.06]"></div>
                 </div>
-                <div class="h-7 w-40 rounded bg-white/10"></div>
+                <div class="h-7 w-28 rounded bg-white/10"></div>
               </div>
             }
           </div>
@@ -89,16 +101,100 @@ import { ToastService } from '../../services/toast.service';
             </p>
           </div>
         } @else {
-          <div class="overflow-x-auto">
+          <!-- Mobile & Tablet Card Stack (< 1024px) -->
+          <div class="lg:hidden divide-y divide-white/[0.08]">
+            @for (cliente of filteredClientes(); track cliente.id) {
+              <article class="p-4 space-y-3.5">
+                <div class="flex items-start justify-between gap-3">
+                  <div class="min-w-0">
+                    <p class="text-sm font-semibold text-white truncate">{{ cliente.nombre }}</p>
+                    <p class="text-xs text-zinc-400 truncate mt-0.5">{{ cliente.plan_servicio }}</p>
+                  </div>
+                  <span
+                    class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium shrink-0"
+                    [class]="statusBadgeClass(cliente.estatus)"
+                  >
+                    <span class="h-1.5 w-1.5 rounded-full" [class]="statusDotClass(cliente.estatus)"></span>
+                    {{ cliente.estatus }}
+                  </span>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3 rounded-lg bg-[#09090B] border border-white/[0.06] px-3 py-2.5 text-xs">
+                  <div>
+                    <span class="block text-[11px] text-zinc-500">Mensualidad</span>
+                    <span class="font-mono font-semibold text-white tabular-nums">
+                      {{ cliente.monto | currency: 'MXN' : 'symbol-narrow' : '1.2-2' }}
+                    </span>
+                  </div>
+                  <div class="text-right">
+                    <span class="block text-[11px] text-zinc-500">Fecha de corte</span>
+                    <span class="font-mono text-zinc-300 tabular-nums">
+                      {{ cliente.fecha_corte | date: 'dd MMM yyyy' : 'UTC' }}
+                    </span>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    [disabled]="busyActionId() === cliente.id"
+                    (click)="generarCobroCodi(cliente)"
+                    class="rounded-xl bg-emerald-500 px-3 py-2.5 text-xs font-semibold text-zinc-950 hover:bg-emerald-400 disabled:opacity-50 transition-colors"
+                  >
+                    {{ busyActionId() === cliente.id ? 'Generando...' : 'Cobrar CoDi' }}
+                  </button>
+
+                  <a
+                    [href]="buildWhatsAppUrl(cliente)"
+                    target="_blank"
+                    rel="noopener"
+                    class="text-center rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-2.5 text-xs font-medium text-emerald-300 hover:bg-emerald-500/20 transition-colors"
+                  >
+                    Enviar WhatsApp
+                  </a>
+
+                  <button
+                    type="button"
+                    [disabled]="busyActionId() === cliente.id"
+                    (click)="simularVencimiento(cliente)"
+                    class="rounded-xl border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs font-medium text-red-300 hover:bg-red-500/20 disabled:opacity-50 transition-colors"
+                  >
+                    Marcar vencido
+                  </button>
+
+                  <div class="grid grid-cols-2 gap-1.5">
+                    <button
+                      type="button"
+                      (click)="copyPassUrl(cliente)"
+                      class="rounded-xl border border-white/10 bg-white/[0.04] px-2 py-2 text-xs font-medium text-zinc-300 hover:text-white transition-colors"
+                    >
+                      Copiar
+                    </button>
+                    <a
+                      [href]="buildPassPath(cliente.access_token)"
+                      target="_blank"
+                      rel="noopener"
+                      class="text-center rounded-xl border border-white/10 bg-white/[0.04] px-2 py-2 text-xs font-medium text-zinc-300 hover:text-white transition-colors"
+                    >
+                      Pase ↗
+                    </a>
+                  </div>
+                </div>
+              </article>
+            }
+          </div>
+
+          <!-- Desktop Clean Table (1024px+) -->
+          <div class="hidden lg:block overflow-x-auto">
             <table class="w-full text-left border-collapse">
               <thead>
                 <tr class="border-b border-white/[0.08] text-xs font-medium text-zinc-400 bg-white/[0.015]">
                   <th class="px-4 py-3">Cliente</th>
-                  <th class="px-3 py-3">Plan / Servicio</th>
+                  <th class="px-3 py-3">Plan</th>
                   <th class="px-3 py-3 text-right">Monto</th>
                   <th class="px-3 py-3">Corte</th>
                   <th class="px-3 py-3">Estatus</th>
-                  <th class="px-3 py-3">Pase móvil</th>
+                  <th class="px-3 py-3">Pase y envío</th>
                   <th class="px-4 py-3 text-right">Acciones</th>
                 </tr>
               </thead>
@@ -108,11 +204,11 @@ import { ToastService } from '../../services/toast.service';
                     <td class="px-4 py-3.5">
                       <div class="font-medium text-zinc-100">{{ cliente.nombre }}</div>
                       <div class="text-xs text-zinc-500 font-mono mt-0.5">
-                        {{ cliente.email || cliente.telefono || 'Sin contacto' }}
+                        {{ cliente.telefono || cliente.email || 'Sin contacto' }}
                       </div>
                     </td>
 
-                    <td class="px-3 py-3.5 text-zinc-300 text-xs">
+                    <td class="px-3 py-3.5 text-zinc-300 text-xs max-w-[180px] truncate" [title]="cliente.plan_servicio">
                       {{ cliente.plan_servicio }}
                     </td>
 
@@ -135,24 +231,33 @@ import { ToastService } from '../../services/toast.service';
                     </td>
 
                     <td class="px-3 py-3.5 whitespace-nowrap">
-                      <div class="inline-flex items-center gap-1.5">
+                      <div class="inline-flex items-center gap-1">
+                        <a
+                          [href]="buildWhatsAppUrl(cliente)"
+                          target="_blank"
+                          rel="noopener"
+                          class="inline-flex items-center gap-1 rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2 py-1.5 text-xs font-medium text-emerald-300 hover:bg-emerald-500/20 transition-colors"
+                          title="Enviar enlace del pase por WhatsApp"
+                        >
+                          WhatsApp
+                        </a>
                         <button
                           type="button"
                           (click)="copyPassUrl(cliente)"
-                          class="inline-flex items-center gap-1.5 rounded-md border border-white/10 bg-white/[0.03] px-2 py-1.5 text-xs font-medium text-zinc-300 hover:bg-white/[0.08] hover:text-white transition-colors"
+                          class="inline-flex items-center justify-center rounded-md border border-white/10 bg-white/[0.03] p-1.5 text-zinc-300 hover:bg-white/[0.08] hover:text-white transition-colors"
                           title="Copiar enlace de pase móvil"
+                          aria-label="Copiar enlace"
                         >
                           <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 0 1-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 0 1 1.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 0 0-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 0 1-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 0 0-3.375-3.375h-1.5a1.125 1.125 0 0 1-1.125-1.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H9.75" />
                           </svg>
-                          Copiar
                         </button>
                         <a
                           [href]="buildPassPath(cliente.access_token)"
                           target="_blank"
                           rel="noopener"
                           class="inline-flex items-center justify-center rounded-md border border-white/10 bg-white/[0.03] p-1.5 text-zinc-400 hover:bg-white/[0.08] hover:text-white transition-colors"
-                          title="Abrir vista móvil en nueva pestaña"
+                          title="Abrir pase móvil"
                           aria-label="Abrir vista móvil"
                         >
                           <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
@@ -192,11 +297,11 @@ import { ToastService } from '../../services/toast.service';
       </section>
     </div>
 
-    <!-- Modal: QR CoDi Generado -->
-    @if (activeQrModal(); as modal) {
+    <!-- Modal: Nuevo Cliente -->
+    @if (showNewModal()) {
       <div
         class="fixed inset-0 z-40 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
-        (click)="closeQrModal()"
+        (click)="closeNewModal()"
       >
         <div
           class="kobra-card w-full max-w-md rounded-2xl p-6 space-y-5 animate-scale-pop"
@@ -204,7 +309,119 @@ import { ToastService } from '../../services/toast.service';
         >
           <div class="flex items-start justify-between gap-4">
             <div>
-              <h2 class="text-lg font-semibold text-white">Cobro CoDi generado</h2>
+              <h2 class="text-lg font-semibold text-white">Registrar nuevo miembro</h2>
+              <p class="mt-0.5 text-xs text-zinc-400">
+                Se genera automáticamente su pase digital y su primer código CoDi®.
+              </p>
+            </div>
+            <button
+              type="button"
+              (click)="closeNewModal()"
+              class="rounded-lg p-1.5 text-zinc-400 hover:bg-white/10 hover:text-white transition-colors"
+              aria-label="Cerrar"
+            >
+              <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+                <path d="M6.28 5.22a.75.75 0 0 0-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 1 0 1.06 1.06L10 11.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L11.06 10l3.72-3.72a.75.75 0 0 0-1.06-1.06L10 8.94 6.28 5.22Z" />
+              </svg>
+            </button>
+          </div>
+
+          <form (ngSubmit)="submitNewClient()" class="space-y-4">
+            <div>
+              <label class="block text-xs font-medium text-zinc-300 mb-1.5">Nombre completo</label>
+              <input
+                type="text"
+                required
+                name="nombre"
+                [ngModel]="newNombre()"
+                (ngModelChange)="newNombre.set($event)"
+                placeholder="Ej. Andrea Morales"
+                class="w-full rounded-xl border border-white/15 bg-[#09090B] px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-600 focus:border-emerald-500/60 focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-zinc-300 mb-1.5">Plan o servicio</label>
+              <input
+                type="text"
+                required
+                name="plan"
+                [ngModel]="newPlan()"
+                (ngModelChange)="newPlan.set($event)"
+                placeholder="Ej. Membresía Mensual Gimnasio"
+                class="w-full rounded-xl border border-white/15 bg-[#09090B] px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-600 focus:border-emerald-500/60 focus:outline-none"
+              />
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-medium text-zinc-300 mb-1.5">Monto (MXN)</label>
+                <input
+                  type="number"
+                  required
+                  min="0.01"
+                  step="0.01"
+                  name="monto"
+                  [ngModel]="newMonto()"
+                  (ngModelChange)="newMonto.set(+$event)"
+                  class="w-full rounded-xl border border-white/15 bg-[#09090B] px-3.5 py-2.5 text-sm font-mono text-white focus:border-emerald-500/60 focus:outline-none"
+                />
+                <button
+                  type="button"
+                  (click)="newMonto.set(1)"
+                  class="mt-1.5 text-[11px] text-emerald-400 hover:underline"
+                >
+                  Usar $1.00 MXN para prueba real
+                </button>
+              </div>
+
+              <div>
+                <label class="block text-xs font-medium text-zinc-300 mb-1.5">WhatsApp (10 dígitos)</label>
+                <input
+                  type="tel"
+                  name="telefono"
+                  [ngModel]="newTelefono()"
+                  (ngModelChange)="newTelefono.set($event)"
+                  placeholder="Ej. 5512345678"
+                  class="w-full rounded-xl border border-white/15 bg-[#09090B] px-3.5 py-2.5 text-sm font-mono text-white placeholder:text-zinc-600 focus:border-emerald-500/60 focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <div class="flex items-center justify-end gap-2.5 pt-2">
+              <button
+                type="button"
+                (click)="closeNewModal()"
+                class="rounded-xl border border-white/15 px-4 py-2.5 text-xs font-medium text-zinc-300 hover:bg-white/[0.06] transition-colors"
+              >
+                Cancelar
+              </button>
+              <button
+                type="submit"
+                [disabled]="creating()"
+                class="rounded-xl bg-emerald-500 px-4 py-2.5 text-xs font-semibold text-zinc-950 hover:bg-emerald-400 disabled:opacity-50 transition-colors"
+              >
+                {{ creating() ? 'Registrando...' : 'Crear y emitir cobro CoDi®' }}
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    }
+
+    <!-- Modal: QR CoDi Generado -->
+    @if (activeQrModal(); as modal) {
+      <div
+        class="fixed inset-0 z-40 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+        (click)="closeQrModal()"
+      >
+        <div
+          class="kobra-card w-full max-w-md rounded-2xl p-6 space-y-5 animate-scale-pop max-h-[92dvh] overflow-y-auto"
+          (click)="$event.stopPropagation()"
+        >
+          <div class="flex items-start justify-between gap-4">
+            <div>
+              <h2 class="text-lg font-semibold text-white">Cobro CoDi® generado</h2>
               <p class="mt-0.5 text-xs text-zinc-400">
                 {{ modal.cliente.nombre }} · {{ modal.cliente.plan_servicio }}
               </p>
@@ -216,18 +433,10 @@ import { ToastService } from '../../services/toast.service';
               aria-label="Cerrar modal"
             >
               <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
-                <path
-                  d="M6.28 5.22a.75.75 0 0 0-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 1 0 1.06 1.06L10 11.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L11.06 10l3.72-3.72a.75.75 0 0 0-1.06-1.06L10 8.94 6.28 5.22Z"
-                />
+                <path d="M6.28 5.22a.75.75 0 0 0-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 1 0 1.06 1.06L10 11.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L11.06 10l3.72-3.72a.75.75 0 0 0-1.06-1.06L10 8.94 6.28 5.22Z" />
               </svg>
             </button>
           </div>
-
-          @if (modal.cobro.modo_simulacion) {
-            <div class="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-200">
-              QR generado en modo fallback del backend (<span class="font-mono">PEY_API_KEY</span> pendiente). Al configurar tu clave de producción en <span class="font-mono">backend/.env</span>, este mismo botón emite QR reales de Banxico.
-            </div>
-          }
 
           <!-- QR Display -->
           <div class="flex flex-col items-center rounded-xl bg-white p-5">
@@ -235,7 +444,7 @@ import { ToastService } from '../../services/toast.service';
               <img
                 [src]="modal.cobro.qr_image_data"
                 alt="Código QR CoDi para pago"
-                class="h-56 w-56 object-contain"
+                class="h-52 w-52 object-contain"
               />
             }
             <div class="mt-3 text-center">
@@ -243,7 +452,7 @@ import { ToastService } from '../../services/toast.service';
                 {{ modal.cobro.monto | currency: 'MXN' : 'symbol-narrow' : '1.2-2' }} MXN
               </p>
               <p class="text-[11px] font-medium text-zinc-600 mt-0.5">
-                Escanea con tu app bancaria (CoDi · $0 comisión)
+                Escanea con tu app bancaria (CoDi® · $0 comisión)
               </p>
             </div>
           </div>
@@ -255,27 +464,35 @@ import { ToastService } from '../../services/toast.service';
               <span class="font-mono text-zinc-100 tabular-nums">{{ modal.cobro.num_ref || '—' }}</span>
             </div>
             <div>
-              <span class="text-zinc-500 block">IDC / QR ID</span>
+              <span class="text-zinc-500 block">ID de orden</span>
               <span class="font-mono text-zinc-100 tabular-nums">{{ modal.cobro.pey_codi_qr_id || '—' }}</span>
             </div>
           </div>
 
           <!-- Actions -->
-          <div class="flex flex-col sm:flex-row gap-2.5">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <a
+              [href]="buildWhatsAppUrl(modal.cliente)"
+              target="_blank"
+              rel="noopener"
+              class="text-center rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-2.5 text-xs font-medium text-emerald-300 hover:bg-emerald-500/20 transition-colors"
+            >
+              Enviar WhatsApp
+            </a>
             <button
               type="button"
               (click)="copyPassUrl(modal.cliente)"
-              class="flex-1 rounded-lg border border-white/15 bg-white/[0.04] px-3.5 py-2.5 text-xs font-medium text-zinc-200 hover:bg-white/[0.08] transition-colors"
+              class="rounded-xl border border-white/15 bg-white/[0.04] px-3 py-2.5 text-xs font-medium text-zinc-200 hover:bg-white/[0.08] transition-colors"
             >
-              Copiar enlace móvil
+              Copiar enlace
             </button>
             <a
               [href]="buildPassPath(modal.cliente.access_token)"
               target="_blank"
               rel="noopener"
-              class="flex-1 text-center rounded-lg bg-emerald-500 px-3.5 py-2.5 text-xs font-semibold text-zinc-950 hover:bg-emerald-400 transition-colors"
+              class="text-center rounded-xl bg-emerald-500 px-3 py-2.5 text-xs font-semibold text-zinc-950 hover:bg-emerald-400 transition-colors"
             >
-              Abrir pase móvil
+              Abrir pase
             </a>
           </div>
         </div>
@@ -297,6 +514,14 @@ export class ClientesComponent implements OnInit {
   readonly busyActionId = signal<number | null>(null);
   readonly activeQrModal = signal<{ cliente: Cliente; cobro: Cobro } | null>(null);
 
+  // New Client Modal signals
+  readonly showNewModal = signal<boolean>(false);
+  readonly creating = signal<boolean>(false);
+  readonly newNombre = signal<string>('');
+  readonly newPlan = signal<string>('Membresía Mensual');
+  readonly newMonto = signal<number>(1);
+  readonly newTelefono = signal<string>('');
+
   readonly filteredClientes = computed(() => {
     const query = this.searchTerm().trim().toLowerCase();
     const status = this.selectedStatus();
@@ -306,7 +531,8 @@ export class ClientesComponent implements OnInit {
         !query ||
         c.nombre.toLowerCase().includes(query) ||
         c.plan_servicio.toLowerCase().includes(query) ||
-        (c.email?.toLowerCase().includes(query) ?? false);
+        (c.email?.toLowerCase().includes(query) ?? false) ||
+        (c.telefono?.includes(query) ?? false);
       return matchesStatus && matchesQuery;
     });
   });
@@ -347,6 +573,56 @@ export class ClientesComponent implements OnInit {
     });
   }
 
+  openNewModal(): void {
+    this.newNombre.set('');
+    this.newPlan.set('Membresía Mensual');
+    this.newMonto.set(1);
+    this.newTelefono.set('');
+    this.showNewModal.set(true);
+  }
+
+  closeNewModal(): void {
+    this.showNewModal.set(false);
+  }
+
+  submitNewClient(): void {
+    const nombre = this.newNombre().trim();
+    const plan = this.newPlan().trim();
+    const monto = Number(this.newMonto());
+    if (!nombre || !plan || !monto || monto <= 0) {
+      this.toast.show('Completa los campos requeridos', 'warning');
+      return;
+    }
+
+    this.creating.set(true);
+    this.api
+      .crearCliente({
+        nombre,
+        plan_servicio: plan,
+        monto,
+        telefono: this.newTelefono().trim() || undefined,
+      })
+      .subscribe({
+        next: (created) => {
+          this.creating.set(false);
+          this.showNewModal.set(false);
+          this.clientes.update((list) => [...list, created]);
+          this.toast.show(
+            'Miembro registrado',
+            'success',
+            `Pase creado para ${created.nombre}.`
+          );
+          if (created.cobro_pendiente) {
+            this.activeQrModal.set({ cliente: created, cobro: created.cobro_pendiente });
+          }
+        },
+        error: () => {
+          this.creating.set(false);
+          this.toast.show('No se pudo registrar el cliente', 'danger');
+        },
+      });
+  }
+
   simularVencimiento(cliente: Cliente): void {
     this.busyActionId.set(cliente.id);
     this.api.simularVencimiento(cliente.id).subscribe({
@@ -361,7 +637,7 @@ export class ClientesComponent implements OnInit {
       },
       error: () => {
         this.busyActionId.set(null);
-        this.toast.show('No se pudo simular vencimiento', 'danger');
+        this.toast.show('No se pudo actualizar el estatus', 'danger');
       },
     });
   }
@@ -376,9 +652,9 @@ export class ClientesComponent implements OnInit {
         );
         this.activeQrModal.set({ cliente, cobro });
         this.toast.show(
-          'Cobro CoDi generado',
+          'Cobro CoDi® generado',
           'success',
-          `Orden por $${Number(cobro.monto).toFixed(2)} MXN lista para escanear.`
+          `Orden por $${Number(cobro.monto).toFixed(2)} MXN lista para pagar.`
         );
       },
       error: (err) => {
@@ -395,6 +671,17 @@ export class ClientesComponent implements OnInit {
 
   buildPassPath(token: string): string {
     return `/mi-acceso/${token}`;
+  }
+
+  buildWhatsAppUrl(cliente: Cliente): string {
+    const passUrl = `${window.location.origin}/mi-acceso/${cliente.access_token}`;
+    const amount = Number(cliente.monto).toFixed(2);
+    const msg = `Hola ${cliente.nombre}, aquí está tu pase digital de ${cliente.plan_servicio} en Kobra. Puedes liquidar tu mensualidad ($${amount} MXN sin comisión con CoDi) y reactivar tu entrada al instante aquí: ${passUrl}`;
+    const digits = (cliente.telefono ?? '').replace(/\D/g, '');
+    const phonePrefix = digits.length === 10 ? `52${digits}` : digits;
+    return phonePrefix
+      ? `https://wa.me/${phonePrefix}?text=${encodeURIComponent(msg)}`
+      : `https://wa.me/?text=${encodeURIComponent(msg)}`;
   }
 
   async copyPassUrl(cliente: Cliente): Promise<void> {

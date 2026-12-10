@@ -41,6 +41,14 @@ class ClienteOut(BaseModel):
     cobro_pendiente: CobroOut | None = None
 
 
+class CrearClienteRequest(BaseModel):
+    nombre: str = Field(min_length=2, max_length=140)
+    plan_servicio: str = Field(min_length=2, max_length=140)
+    monto: Decimal = Field(gt=0, le=1000000)
+    telefono: str | None = Field(default=None, max_length=30)
+    email: str | None = Field(default=None, max_length=160)
+
+
 class GenerarCobroRequest(BaseModel):
     monto: Decimal | None = Field(default=None, gt=0, le=1000000)
     concepto: str | None = Field(default=None, max_length=120)

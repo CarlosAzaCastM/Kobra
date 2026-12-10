@@ -218,6 +218,23 @@ class KobraApiSecurityTest(unittest.TestCase):
         broker.unsubscribe(token_sub)
         self.assertEqual(broker.active_connections, 0)
 
+    def test_create_client_generates_locked_pass_and_pending_codi_qr(self) -> None:
+        resp = self.client.post(
+            "/api/clientes",
+            json={
+                "nombre": "Andrea Morales",
+                "plan_servicio": "CrossFit Ilimitado",
+                "monto": 1.00,
+                "telefono": "5511223344",
+            },
+        )
+        self.assertEqual(resp.status_code, 201)
+        data = resp.json()
+        self.assertEqual(data["estatus"], "Vencido")
+        self.assertTrue(data["access_token"].startswith("kbr-"))
+        self.assertIsNotNone(data["cobro_pendiente"])
+        self.assertEqual(data["cobro_pendiente"]["estatus"], "Pendiente")
+
 
 if __name__ == "__main__":
     unittest.main()

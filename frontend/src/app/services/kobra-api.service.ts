@@ -37,6 +37,16 @@ export class KobraApiService {
     return this.http.get<Cliente[]>(`${this.baseUrl}/api/clientes`, { params });
   }
 
+  crearCliente(payload: {
+    nombre: string;
+    plan_servicio: string;
+    monto: number;
+    telefono?: string;
+    email?: string;
+  }): Observable<Cliente> {
+    return this.http.post<Cliente>(`${this.baseUrl}/api/clientes`, payload);
+  }
+
   simularVencimiento(clienteId: number): Observable<Cliente> {
     return this.http.post<Cliente>(
       `${this.baseUrl}/api/clientes/${clienteId}/simular-vencimiento`,

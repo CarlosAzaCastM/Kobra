@@ -1,12 +1,13 @@
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
+import secrets
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import desc, select
 from sqlalchemy.orm import Session, selectinload
 
 from app.database import get_db
 from app.models import ActividadCRM, Cliente, Cobro
-from app.schemas import AccesoClienteOut, ClienteOut, CobroOut, GenerarCobroRequest
+from app.schemas import AccesoClienteOut, ClienteOut, CobroOut, CrearClienteRequest, GenerarCobroRequest
 from app.services.pey_service import generate_qr_data_uri, pey_service
 from app.services.sse_manager import sse_broker
 
@@ -84,6 +85,85 @@ def list_clientes(
     if dirty:
         db.commit()
     return [_serialize_cliente(c) for c in clientes]
+
+
+@router.post("/clientes", response_model=ClienteOut, status_code=status.HTTP_201_CREATED)
+def create_cliente(payload: CrearClienteRequest, db: Session = Depends(get_db)) -> ClienteOut:
+    """Register a new member (starts as Vencido until first CoDi payment is verified via webhook)."""
+    token = f"kbr-{secrets.token_urlsafe(7).lower()}"
+    cliente = Cliente(
+        nombre=payload.nombre.strip(),
+        plan_servicio=payload.plan_servicio.strip(),
+        monto=payload.monto.quantize(Decimal("0.01")),
+        telefono=payload.telefono.strip() if payload.telefono and payload.telefono.strip() else None,
+        email=payload.email.strip() if payload.email and payload.email.strip() else None,
+        fecha_corte=date.today() - timedelta(days=1),
+        estatus="Vencido",
+        access_token=token,
+    )
+    db.add(cliente)
+    db.flush()
+
+    # Emit initial CoDi QR immediately so their mobile pass is ready to pay
+    try:
+        qr_res = pey_service.create_codi_qr(
+            monto=cliente.monto,
+            concepto=f"Kobra {cliente.plan_servicio}",
+            cliente_id=cliente.id,
+            access_token=cliente.access_token,
+            expiration=1800,
+        )
+        cobro = Cobro(
+            cliente_id=cliente.id,
+            monto=cliente.monto,
+            concepto=f"Kobra {cliente.plan_servicio}"[:200],
+            estatus="Pendiente",
+            pey_codi_qr_id=qr_res.codi_qr_id,
+            num_ref=qr_res.num_ref,
+            qr_payload=qr_res.qr_payload,
+            qr_image_data=qr_res.qr_image_data,
+            modo_simulacion=qr_res.modo_simulacion,
+            expires_at=qr_res.expires_at,
+        )
+        db.add(cobro)
+        db.add(
+            ActividadCRM(
+                cliente_id=cliente.id,
+                cliente_nombre=cliente.nombre,
+                tipo_evento="COBRO_GENERADO",
+                descripcion=f"Nuevo miembro registrado. Orden CoDi emitida por ${cliente.monto:.2f} MXN (Ref: {qr_res.num_ref}).",
+            )
+        )
+    except Exception:
+        db.add(
+            ActividadCRM(
+                cliente_id=cliente.id,
+                cliente_nombre=cliente.nombre,
+                tipo_evento="CORTE_SIMULADO",
+                descripcion="Nuevo miembro registrado pendiente de primer pago CoDi.",
+            )
+        )
+
+    db.commit()
+    created = db.scalar(
+        select(Cliente)
+        .options(selectinload(Cliente.cobros))
+        .where(Cliente.id == cliente.id)
+    )
+    assert created is not None
+
+    sse_broker.publish(
+        "cliente_actualizado",
+        {
+            "cliente_id": created.id,
+            "cliente_nombre": created.nombre,
+            "estatus": created.estatus,
+            "fecha_corte": created.fecha_corte.isoformat(),
+            "monto": str(created.monto),
+            "access_token": created.access_token,
+        },
+    )
+    return _serialize_cliente(created)
 
 
 @router.post("/clientes/{cliente_id}/simular-vencimiento", response_model=ClienteOut)
