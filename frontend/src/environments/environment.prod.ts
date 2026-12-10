@@ -1,5 +1,4 @@
 export const environment = {
   production: true,
-  // Actualiza esta URL al dominio de tu backend desplegado en Railway antes de publicar en Cloudflare Pages
-  apiUrl: 'https://kobra-api.up.railway.app',
+  apiUrl: 'https://kobra-production-d1c54b09.up.railway.app',
 };
